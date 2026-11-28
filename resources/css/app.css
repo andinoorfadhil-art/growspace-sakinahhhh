@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.jsx';
+
+@theme {
+    /* Warm Earthy Islamic Editorial Palette */
+    --color-espresso: #38271F;
+    --color-mocha: #604536;
+    --color-taupe: #A18A79;
+    --color-sand: #D5C2AA;
+    --color-ivory: #F5F0E7;
+    --color-ivory-light: #FAF7F2;
+    --color-gold: #B69A60;
+
+    /* Typography */
+    --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    /* Subtle Shadows */
+    --shadow-editorial: 0 10px 30px -12px rgba(56, 39, 31, 0.08);
+    --shadow-card: 0 4px 20px -6px rgba(56, 39, 31, 0.06);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: var(--color-ivory);
+        color: var(--color-espresso);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, .font-editorial {
+        font-family: var(--font-serif);
+    }
+
+    ::selection {
+        background-color: rgba(213, 194, 170, 0.65);
+        color: var(--color-espresso);
+    }
+}
