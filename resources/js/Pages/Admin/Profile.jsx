@@ -2,13 +2,11 @@ import { useForm, usePage } from '@inertiajs/react';
 import Avatar from '../../Components/Atoms/Avatar';
 import Badge from '../../Components/Atoms/Badge';
 import Button from '../../Components/Atoms/Button';
-import Icon from '../../Components/Atoms/Icon';
 import FormField from '../../Components/Molecules/FormField';
 import AdminLayout from '../../Layouts/AdminLayout';
 
 export default function Profile() {
     const user = usePage().props.auth.user ?? {};
-    const flash = usePage().props.flash;
     const form = useForm({
         name: user.name ?? '',
         email: user.email ?? '',
@@ -35,22 +33,22 @@ export default function Profile() {
             <div className="space-y-8">
                 <header className="space-y-3">
                     <Badge variant="gold">Akun administrator</Badge>
-                    <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+                    <h1 className="font-serif text-3xl font-semibold text-[#FAF0D7] drop-shadow-[0_2px_6px_rgba(18,10,6,0.85)] sm:text-4xl">
                         Profil Admin
                     </h1>
-                    <p className="text-sm text-mocha/85">
+                    <p className="text-sm text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)]">
                         Perbarui identitas administrator yang digunakan di panel GrowSpace.
                     </p>
                 </header>
 
                 <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
                     <aside className="space-y-5">
-                        <div className="rounded-3xl border border-taupe/25 bg-espresso p-6 text-center text-ivory shadow-editorial">
+                        <div className="rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 text-center text-espresso shadow-editorial">
                             <Avatar name={form.data.name || user.name || 'Admin'} size="lg" />
                             <h2 className="mt-4 font-serif text-2xl font-semibold">
                                 {form.data.name || user.name || 'Admin'}
                             </h2>
-                            <p className="mt-1 text-xs text-ivory/70">
+                            <p className="mt-1 text-xs text-mocha/70">
                                 {user.role_label ?? user.role ?? 'Administrator'}
                             </p>
                             <div className="mt-5 flex justify-center">
@@ -58,7 +56,7 @@ export default function Profile() {
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-dashed border-taupe/40 p-5 text-xs leading-relaxed text-taupe">
+                        <div className="rounded-2xl border border-dashed border-sand/60 p-5 text-xs leading-relaxed text-taupe">
                             Perubahan profil dan kata sandi disimpan langsung ke server
                             GrowSpace.
                         </div>
@@ -67,7 +65,7 @@ export default function Profile() {
                     <form
                         onSubmit={handleSubmit}
                         noValidate
-                        className="space-y-5 rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8"
+                        className="space-y-5 rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8"
                     >
                         <div className="space-y-1 border-b border-sand/70 pb-5">
                             <h2 className="font-serif text-2xl font-semibold text-espresso">
@@ -189,16 +187,6 @@ export default function Profile() {
                             />
                         </div>
 
-                        {flash?.status && (
-                            <div
-                                role="status"
-                                className="flex items-start gap-2 rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
-                            >
-                                <Icon name="check-circle" className="mt-px h-4 w-4 shrink-0" />
-                                <span>{flash.status}</span>
-                            </div>
-                        )}
-
                         <div className="flex flex-wrap items-center gap-3 border-t border-sand/70 pt-5">
                             <Button
                                 type="submit"
@@ -223,3 +211,4 @@ export default function Profile() {
         </AdminLayout>
     );
 }
+

@@ -25,6 +25,8 @@ class ArticleFactory extends Factory
             'slug' => Str::slug($title).'-'.fake()->unique()->numberBetween(1, 9999),
             'category' => fake()->randomElement(['Keluarga', 'Ilmu', 'Komunitas', 'Parenting', 'Spiritualitas', 'Literasi']),
             'read_time' => fake()->numberBetween(3, 9),
+            'harga_sewa' => fake()->randomElement([0, 10000, 15000, 20000]),
+            'durasi_sewa' => fake()->randomElement(['7 Hari', '14 Hari', '30 Hari']),
             'summary' => fake()->sentence(),
             'content' => fake()->paragraphs(4, true),
             'status' => 'published',

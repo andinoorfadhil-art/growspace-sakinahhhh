@@ -8,6 +8,16 @@ const monthYear = new Intl.DateTimeFormat('id-ID', {
     year: 'numeric',
 });
 
+export function formatRupiah(value) {
+    const amount = Number(value ?? 0);
+
+    if (amount <= 0) {
+        return 'Gratis';
+    }
+
+    return `Rp ${new Intl.NumberFormat('id-ID').format(amount)}`;
+}
+
 export function formatDate(value) {
     if (!value) {
         return '—';
@@ -114,6 +124,10 @@ export function presentEvent(event, registration = null) {
         start_time: rawTime(event.start_time),
         end_time: rawTime(event.end_time),
         quotaRemaining: quotaRemaining(event),
+        biayaPendaftaran: Number(event.biaya_pendaftaran ?? 0),
+        biayaLabel: formatRupiah(event.biaya_pendaftaran ?? 0),
+        isPaid: Number(event.biaya_pendaftaran ?? 0) > 0,
+        isFree: Number(event.biaya_pendaftaran ?? 0) === 0,
         summary: event.summary ?? '',
         description: event.description ?? '',
         cover_image: event.cover_image ?? null,
@@ -121,6 +135,12 @@ export function presentEvent(event, registration = null) {
         image: coverImageUrl(event),
         isRegistered: Boolean(registration) && registration.status !== 'cancelled',
         registrationStatus: registration?.status ?? null,
+        paymentStatus: registration?.status_pembayaran ?? null,
+        nominalBayar: Number(registration?.nominal_bayar ?? 0),
+        metodePembayaran: registration?.metode_pembayaran ?? 'Tunai saat Kegiatan',
+        buktiPembayaranUrl:
+            registration?.bukti_pembayaran_url ?? storageUrl(registration?.bukti_pembayaran),
+        tanggalBayar: registration?.tanggal_bayar ? formatDate(registration.tanggal_bayar) : null,
         registrationCode: notes.code ?? `GS-${String(registration?.id ?? '').padStart(3, '0')}`,
         registeredAt: notes.recordedDate ? formatDate(notes.recordedDate) : formatDate(registration?.created_at),
         attended: registration?.status === 'attended',
@@ -131,6 +151,8 @@ export function presentArticle(article) {
     if (!article) {
         return null;
     }
+
+    const hargaSewa = Number(article.harga_sewa ?? 0);
 
     return {
         id: article.id,
@@ -146,9 +168,66 @@ export function presentArticle(article) {
         content: article.content ?? '',
         status: article.status === 'published' ? 'Terbit' : 'Draf',
         rawStatus: article.status,
+        hargaSewa,
+        hargaLabel: formatRupiah(hargaSewa),
+        durasiSewa: article.durasi_sewa ?? '7 Hari',
+        isFree: hargaSewa === 0,
+        isAvailable: article.status === 'published',
         cover_image: article.cover_image ?? null,
         cover_image_url: coverImageUrl(article),
         image: coverImageUrl(article),
+    };
+}
+
+export function presentRental(rental) {
+    if (!rental) {
+        return null;
+    }
+
+    const article = rental.article ?? {};
+    const member = rental.user ?? {};
+    const hargaSewa = Number(rental.harga_sewa ?? 0);
+
+    return {
+        id: rental.id,
+        status: rental.status ?? 'Menunggu Konfirmasi',
+        statusPembayaran: rental.status_pembayaran ?? 'Belum Bayar',
+        hargaSewa,
+        hargaLabel: formatRupiah(hargaSewa),
+        durasiSewa: rental.durasi_sewa ?? '7 Hari',
+        tanggalSewa: formatDate(rental.tanggal_sewa),
+        tanggalKembali: formatDate(rental.tanggal_kembali),
+        tanggalBayar: rental.tanggal_bayar ? formatDate(rental.tanggal_bayar) : null,
+        metodePembayaran: rental.metode_pembayaran ?? 'Tunai saat Kajian',
+        catatan: rental.catatan ?? '',
+        buktiPembayaranUrl:
+            rental.bukti_pembayaran_url ?? storageUrl(rental.bukti_pembayaran),
+        articleId: rental.article_id ?? article.id,
+        articleTitle: article.title ?? 'Buku Pustaka',
+        articleSlug: article.slug ?? null,
+        memberName: member.name ?? '',
+        memberPhone: member.phone ?? '',
+        createdAt: formatDate(rental.created_at),
+        isPaid: rental.status_pembayaran === 'Lunas',
+        isActive: ['Menunggu Konfirmasi', 'Sedang Disewa'].includes(rental.status),
+    };
+}
+
+export function presentGallery(item) {
+    if (!item) {
+        return null;
+    }
+
+    return {
+        id: item.id,
+        title: item.title ?? 'Momen komunitas',
+        category: item.category ?? 'Komunitas',
+        dateLabel: item.dateLabel ?? formatDate(item.date ?? item.event_date),
+        location: item.location ?? 'Jambi',
+        story: item.story ?? item.description ?? 'Dokumentasi kegiatan komunitas GrowSpace Sakinah Jambi.',
+        image: item.image ?? item.image_url ?? null,
+        isPublished: item.is_published ?? true,
+        raw: item,
     };
 }
 
@@ -197,6 +276,18 @@ export function presentRegistration(registration, fallbackEvent = null) {
             ? formatDate(notes.recordedDate)
             : formatDate(registration.created_at),
         notes: registration.notes ?? '',
+        nominalBayar: Number(registration.nominal_bayar ?? 0),
+        nominalLabel: formatRupiah(registration.nominal_bayar ?? 0),
+        metodePembayaran: registration.metode_pembayaran ?? 'Tunai saat Kegiatan',
+        statusPembayaran: registration.status_pembayaran ?? 'Belum Bayar',
+        paymentStatus: registration.status_pembayaran ?? 'Belum Bayar',
+        isPaid: registration.status_pembayaran === 'Lunas',
+        isPendingPayment: ['Belum Bayar', 'Menunggu Verifikasi'].includes(
+            registration.status_pembayaran ?? 'Belum Bayar',
+        ),
+        buktiPembayaranUrl:
+            registration.bukti_pembayaran_url ?? storageUrl(registration.bukti_pembayaran),
+        tanggalBayar: registration.tanggal_bayar ? formatDate(registration.tanggal_bayar) : null,
         event: presentEvent(event, registration),
         eventTitle: event?.title ?? 'Kegiatan GrowSpace',
         eventSlug: event?.slug ?? null,

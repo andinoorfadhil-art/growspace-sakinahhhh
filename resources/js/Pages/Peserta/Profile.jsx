@@ -47,9 +47,9 @@ function formatJoinedDate(date) {
 
 function StatCard({ icon, label, value, note }) {
     return (
-        <div className="rounded-2xl border border-sand/70 bg-ivory-light p-4">
+        <div className="rounded-2xl border border-sand/70 bg-ivory-light growspace-glass-card p-4">
             <div className="flex items-center gap-2 text-mocha">
-                <Icon name={icon} className="h-4 w-4 text-gold" />
+                <Icon name={icon} className="h-4 w-4 text-taupe" />
                 <p className="text-xs font-medium">{label}</p>
             </div>
             <p className="mt-3 font-serif text-3xl font-semibold text-espresso">{value}</p>
@@ -59,7 +59,7 @@ function StatCard({ icon, label, value, note }) {
 }
 
 export default function Profile() {
-    const { auth, flash, activity_summary: activitySummary } = usePage().props;
+    const { auth, activity_summary: activitySummary } = usePage().props;
     const user = auth?.user ?? {};
     const profileForm = useForm(profileValues(user));
     const passwordForm = useForm({
@@ -90,29 +90,19 @@ export default function Profile() {
     return (
         <PesertaLayout title="Profil Peserta" activePath="/peserta/profile">
             <div className="space-y-8">
-                {flash?.status && (
-                    <div
-                        role="status"
-                        className="flex items-start gap-2 rounded-xl border border-gold/40 bg-ivory-light p-4 text-sm text-mocha shadow-card"
-                    >
-                        <Icon name="check-circle" className="mt-px h-4 w-4 shrink-0 text-gold" />
-                        <span>{flash.status}</span>
-                    </div>
-                )}
-
                 <header className="space-y-3">
                     <Badge variant="gold">Pengaturan akun</Badge>
-                    <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+                    <h1 className="font-serif text-3xl font-semibold text-[#FAF7F2] drop-shadow-xs sm:text-4xl">
                         Profil Peserta
                     </h1>
-                    <p className="text-sm text-mocha/85">
+                    <p className="text-sm text-[#EADCC8]">
                         Lihat identitas dan aktivitasmu, lalu perbarui data diri serta kata sandi
                         agar akun tetap aman.
                     </p>
                 </header>
 
                 <section
-                    className="overflow-hidden rounded-3xl border border-sand/70 bg-ivory-light shadow-card"
+                    className="overflow-hidden rounded-3xl border border-sand/70 bg-ivory-light growspace-glass-card shadow-card"
                     aria-label="Ringkasan identitas peserta"
                 >
                     <div className="bg-linear-to-r from-ivory to-ivory-light p-6 sm:p-8">
@@ -131,7 +121,7 @@ export default function Profile() {
                                 </div>
                                 <p className="truncate text-sm text-mocha">{user.email ?? '-'}</p>
                                 <p className="flex items-center gap-1.5 text-xs text-taupe">
-                                    <Icon name="calendar" className="h-3.5 w-3.5 text-gold" />
+                                    <Icon name="calendar" className="h-3.5 w-3.5 text-taupe" />
                                     Bergabung {formatJoinedDate(user.created_at)}
                                 </p>
                             </div>
@@ -147,9 +137,9 @@ export default function Profile() {
                         />
                         <StatCard
                             icon="file-text"
-                            label="Artikel tersimpan"
-                            value={activitySummary?.saved_articles ?? 0}
-                            note="Tersimpan pada akunmu"
+                            label="Buku disewa"
+                            value={activitySummary?.book_rentals ?? 0}
+                            note="Riwayat sewa pustaka"
                         />
                         <StatCard
                             icon="book-open"
@@ -164,7 +154,7 @@ export default function Profile() {
                     <form
                         onSubmit={handleProfileSubmit}
                         noValidate
-                        className="space-y-5 rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8"
+                        className="space-y-5 rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8"
                     >
                         <div className="space-y-1 border-b border-sand/70 pb-5">
                             <h2 className="font-serif text-2xl font-semibold text-espresso">
@@ -273,7 +263,7 @@ export default function Profile() {
                         <form
                             onSubmit={handlePasswordSubmit}
                             noValidate
-                            className="space-y-5 rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8"
+                            className="space-y-5 rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8"
                         >
                             <div className="space-y-1 border-b border-sand/70 pb-5">
                                 <h2 className="font-serif text-2xl font-semibold text-espresso">
@@ -340,7 +330,7 @@ export default function Profile() {
                             </div>
                         </form>
 
-                        <aside className="rounded-2xl border border-dashed border-taupe/40 bg-ivory p-5 text-xs leading-relaxed text-mocha/80">
+                        <aside className="rounded-2xl border border-dashed border-sand/60 bg-ivory-light growspace-glass-card p-5 text-xs leading-relaxed text-mocha/80">
                             <p className="font-semibold text-espresso">Tips keamanan akun</p>
                             <p className="mt-2">
                                 Perubahan kata sandi tidak mengubah peran akunmu sebagai Peserta.
@@ -354,3 +344,4 @@ export default function Profile() {
         </PesertaLayout>
     );
 }
+

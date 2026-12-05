@@ -2,10 +2,10 @@ import { Link } from '@inertiajs/react';
 
 const VARIANTS = {
     primary: 'bg-espresso text-ivory hover:bg-mocha shadow-sm',
-    secondary: 'bg-sand/60 text-espresso hover:bg-sand border border-taupe/30',
-    outline: 'border border-espresso/30 text-espresso hover:border-espresso hover:bg-espresso/5',
+    secondary: 'bg-ivory-light text-espresso hover:bg-sand border border-sand',
+    outline: 'border border-sand text-espresso hover:border-gold hover:bg-gold/10',
     ghost: 'text-mocha hover:text-espresso hover:bg-sand/30',
-    gold: 'bg-gold text-ivory-light hover:bg-mocha shadow-sm',
+    gold: 'bg-espresso text-ivory hover:bg-mocha shadow-sm',
 };
 
 const SIZES = {
@@ -24,7 +24,7 @@ export default function Button({
     ...props
 }) {
     const base =
-        'inline-flex items-center justify-center gap-2 font-sans font-medium tracking-wide transition-all duration-300 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+        'inline-flex items-center justify-center gap-2 font-sans font-medium tracking-wide transition-all duration-300 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-light disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
 
     const classes = `${base} ${VARIANTS[variant] ?? VARIANTS.primary} ${SIZES[size] ?? SIZES.md} ${className}`.trim();
 

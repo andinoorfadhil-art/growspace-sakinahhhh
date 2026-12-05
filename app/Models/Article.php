@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Appends(['cover_image_url'])]
 #[Fillable([
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'cover_image',
     'status',
     'published_at',
+    'harga_sewa',
+    'durasi_sewa',
 ])]
 class Article extends Model
 {
@@ -32,6 +35,11 @@ class Article extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function rentals(): HasMany
+    {
+        return $this->hasMany(BookRental::class);
     }
 
     public function scopePublished(Builder $query): Builder
@@ -50,6 +58,7 @@ class Article extends Model
     {
         return [
             'read_time' => 'integer',
+            'harga_sewa' => 'integer',
             'published_at' => 'datetime',
         ];
     }

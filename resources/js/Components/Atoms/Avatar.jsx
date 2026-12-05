@@ -38,7 +38,7 @@ export default function Avatar({
     return (
         <div
             aria-label={name}
-            className={`inline-flex items-center justify-center rounded-full bg-sand/70 text-espresso font-serif font-semibold border border-taupe/30 shrink-0 ${sizeClass} ${className}`.trim()}
+            className={`inline-flex items-center justify-center rounded-full bg-sand/50 text-espresso font-serif font-semibold border border-taupe/30 shrink-0 ${sizeClass} ${className}`.trim()}
             {...props}
         >
             {getInitials(name)}

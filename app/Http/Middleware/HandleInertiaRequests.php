@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -35,10 +36,9 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => fn () => [
-                'user' => $request->user()
-                    ? $this->formatUser($request->user())
-                    : null,
+                'user' => $this->formatUser($request->user()?->fresh()),
             ],
+            'settings' => fn () => Setting::current(),
             'flash' => fn () => [
                 'status' => $request->session()->get('status'),
             ],

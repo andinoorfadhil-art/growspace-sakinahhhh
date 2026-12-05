@@ -8,7 +8,7 @@ export default function Label({
     return (
         <label
             htmlFor={htmlFor}
-            className={`block text-xs font-semibold uppercase tracking-[0.1em] text-mocha mb-1.5 ${className}`.trim()}
+            className={`block text-xs font-semibold uppercase tracking-[0.1em] text-taupe mb-1.5 ${className}`.trim()}
             {...props}
         >
             {children}

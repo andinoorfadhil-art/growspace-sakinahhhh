@@ -41,16 +41,16 @@ export default function Assessments({ summary }) {
             <div className="space-y-8">
                 <header className="space-y-3">
                     <Badge variant="gold">Rekap komunitas</Badge>
-                    <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+                    <h1 className="font-serif text-3xl font-semibold text-[#FAF0D7] drop-shadow-[0_2px_6px_rgba(18,10,6,0.85)] sm:text-4xl">
                         Muhasabah Komunitas
                     </h1>
-                    <p className="text-sm text-mocha/85">
+                    <p className="text-sm text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)]">
                         Ringkasan agregat hasil Self-Assessment anggota per {summary.period}.
                         Hanya nilai rata-rata dan wawasan komunitas yang ditampilkan.
                     </p>
                 </header>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#B8CBB6] bg-[#E5ECE4] p-4 text-xs text-[#2F4A33]">
+                <div className="flex items-start gap-3 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-xs text-mocha">
                     <Icon name="check-circle" className="mt-px h-4 w-4 shrink-0" />
                     <span>{summary.note}</span>
                 </div>
@@ -84,11 +84,11 @@ export default function Assessments({ summary }) {
                     ].map((item) => (
                         <div
                             key={item.label}
-                            className="space-y-3 rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card"
+                            className="space-y-3 rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card"
                         >
                             <div className="flex items-center justify-between gap-3">
                                 <p className="text-xs text-taupe">{item.label}</p>
-                                <Icon name={item.icon} className="h-5 w-5 text-gold" />
+                                <Icon name={item.icon} className="h-5 w-5 text-taupe" />
                             </div>
                             <p className="font-serif text-3xl text-espresso">{item.value}</p>
                             <p className="text-[11px] text-mocha/80">{item.note}</p>
@@ -115,11 +115,11 @@ export default function Assessments({ summary }) {
                             return (
                                 <article
                                     key={dimension.key}
-                                    className="space-y-5 rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card"
+                                    className="space-y-5 rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card"
                                 >
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                         <div className="flex items-center gap-3">
-                                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-gold">
+                                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-mocha">
                                                 <Icon
                                                     name={dimension.icon}
                                                     className="h-5 w-5"
@@ -135,7 +135,9 @@ export default function Assessments({ summary }) {
                                             </div>
                                         </div>
                                         <Badge variant="success">
-                                            +{change.toFixed(1)} poin
+                                            <span className="font-serif">
+                                                +{change.toFixed(1)} poin
+                                            </span>
                                         </Badge>
                                     </div>
 
@@ -144,7 +146,7 @@ export default function Assessments({ summary }) {
                                             <span className="text-mocha/80">
                                                 Rata-rata sebelumnya {dimension.previousAverage}
                                             </span>
-                                            <span className="font-semibold text-espresso">
+                                            <span className="font-serif text-base font-semibold text-espresso">
                                                 {dimension.average}/15
                                             </span>
                                         </div>
@@ -166,7 +168,7 @@ export default function Assessments({ summary }) {
                 </section>
 
                 <section className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-                    <div className="rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8">
+                    <div className="rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8">
                         <h2 className="font-serif text-2xl font-semibold text-espresso">
                             Sebaran kondisi
                         </h2>
@@ -179,13 +181,13 @@ export default function Assessments({ summary }) {
                                 <div key={item.label} className="space-y-2">
                                     <div className="flex items-center justify-between text-xs">
                                         <span className="text-mocha/85">{item.label}</span>
-                                        <span className="font-medium text-espresso">
+                                        <span className="font-serif text-sm font-medium text-espresso">
                                             {item.count} anggota · {item.percentage}%
                                         </span>
                                     </div>
                                     <div className="h-2 w-full overflow-hidden rounded-full bg-sand/50">
                                         <div
-                                            className="h-full rounded-full bg-mocha"
+                                            className="h-full rounded-full bg-ivory-light"
                                             style={{ width: `${item.percentage}%` }}
                                         />
                                     </div>
@@ -194,7 +196,7 @@ export default function Assessments({ summary }) {
                         </div>
                     </div>
 
-                    <div className="rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8">
+                    <div className="rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8">
                         <div className="space-y-1">
                             <h2 className="font-serif text-2xl font-semibold text-espresso">
                                 Tindak lanjut komunitas
@@ -209,12 +211,12 @@ export default function Assessments({ summary }) {
                             {FOLLOW_UP_ACTIONS.map((action) => (
                                 <div
                                     key={action.title}
-                                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sand/70 bg-ivory px-4 py-4"
+                                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sand/70 bg-ivory-light growspace-glass-card px-4 py-4"
                                 >
                                     <div className="flex min-w-0 items-start gap-3">
                                         <Icon
                                             name={action.icon}
-                                            className="mt-0.5 h-5 w-5 shrink-0 text-gold"
+                                            className="mt-0.5 h-5 w-5 shrink-0 text-mocha"
                                         />
                                         <div className="min-w-0">
                                             <p className="text-sm font-medium text-espresso">
@@ -241,3 +243,4 @@ export default function Assessments({ summary }) {
         </AdminLayout>
     );
 }
+

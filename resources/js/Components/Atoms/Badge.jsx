@@ -1,12 +1,12 @@
 const VARIANTS = {
-    sand: 'bg-sand/50 text-espresso border border-taupe/25',
-    ivory: 'bg-ivory-light text-mocha border border-sand',
-    mocha: 'bg-mocha text-ivory-light',
-    gold: 'bg-gold/15 text-espresso border border-gold/40',
+    sand: 'bg-sand text-espresso border border-sand',
+    ivory: 'bg-ivory text-espresso border border-sand',
+    mocha: 'bg-mocha text-ivory',
+    gold: 'bg-gold text-espresso border border-gold',
     espresso: 'bg-espresso text-ivory',
-    success: 'bg-[#E5ECE4] text-[#2F4A33] border border-[#B8CBB6]',
-    warning: 'bg-[#F3E9D2] text-[#6B4E1B] border border-[#DFC690]',
-    danger: 'bg-[#F2E0DC] text-[#7A3229] border border-[#D8B2AA]',
+    success: 'bg-gold/20 text-espresso border border-gold/50',
+    warning: 'bg-sand/60 text-espresso border border-sand',
+    danger: 'bg-mocha text-ivory border border-mocha',
 };
 
 export default function Badge({

@@ -54,7 +54,7 @@ function getTodayInput() {
 }
 
 export default function Journal({ entries: entriesProp = [] }) {
-    const { auth, flash } = usePage().props;
+    const { auth } = usePage().props;
     const form = useForm({
         ...EMPTY_FORM,
         entry_date: getTodayInput(),
@@ -154,22 +154,12 @@ export default function Journal({ entries: entriesProp = [] }) {
             activePath="/peserta/journal"
         >
             <div className="space-y-8">
-                {flash?.status && (
-                    <div
-                        role="status"
-                        className="flex items-start gap-2 rounded-xl border border-[#B8CBB6] bg-[#E5ECE4] p-4 text-sm text-[#2F4A33]"
-                    >
-                        <Icon name="check-circle" className="mt-px h-4 w-4 shrink-0" />
-                        <span>{flash.status}</span>
-                    </div>
-                )}
-
                 <header className="space-y-3">
                     <Badge variant="gold">Ruang Bertumbuh</Badge>
-                    <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+                    <h1 className="font-serif text-3xl font-semibold text-[#FAF0D7] drop-shadow-[0_2px_6px_rgba(18,10,6,0.85)] sm:text-4xl">
                         Jurnal Refleksi
                     </h1>
-                    <p className="max-w-3xl text-sm leading-relaxed text-mocha/85">
+                    <p className="max-w-3xl text-sm leading-relaxed text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)]">
                         Tempat untuk menulis apa yang sedang terjadi, apa yang disyukuri, dan apa
                         yang ingin kamu perbaiki dengan pelan.
                     </p>
@@ -178,7 +168,7 @@ export default function Journal({ entries: entriesProp = [] }) {
                 <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
                     <div className="space-y-6">
                         {selectedEntry ? (
-                            <article className="rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-10">
+                            <article className="rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-10">
                                 <Button
                                     type="button"
                                     variant="ghost"
@@ -215,7 +205,7 @@ export default function Journal({ entries: entriesProp = [] }) {
                             </article>
                         ) : (
                             <>
-                                <div className="space-y-4 rounded-2xl border border-taupe/25 bg-ivory-light p-5 shadow-card">
+                                <div className="space-y-4 rounded-2xl border border-sand/60 bg-ivory-light growspace-glass-card p-5 shadow-card">
                                     <SearchBar
                                         id="journal-search"
                                         value={query}
@@ -229,7 +219,7 @@ export default function Journal({ entries: entriesProp = [] }) {
                                                 key={item}
                                                 type="button"
                                                 onClick={() => setTopicFilter(item)}
-                                                className="cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                                                className="cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-light"
                                             >
                                                 <Badge
                                                     variant={
@@ -247,7 +237,7 @@ export default function Journal({ entries: entriesProp = [] }) {
                                     {filteredEntries.map((entry) => (
                                         <article
                                             key={entry.id}
-                                            className="rounded-2xl border border-taupe/25 bg-ivory-light p-6 shadow-card transition-colors hover:border-gold/50"
+                                            className="rounded-2xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card transition-colors hover:border-gold/50"
                                         >
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <Badge
@@ -272,7 +262,7 @@ export default function Journal({ entries: entriesProp = [] }) {
                                                 <button
                                                     type="button"
                                                     onClick={() => setSelectedId(entry.id)}
-                                                    className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-gold transition-colors hover:text-mocha"
+                                                    className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-mocha transition-colors hover:text-espresso"
                                                 >
                                                     Baca refleksi
                                                     <Icon name="arrow-right" className="h-3.5 w-3.5" />
@@ -288,7 +278,7 @@ export default function Journal({ entries: entriesProp = [] }) {
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDelete(entry)}
-                                                    className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#7A3229] transition-colors hover:text-espresso"
+                                                    className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-mocha transition-colors hover:text-espresso"
                                                 >
                                                     <Icon name="trash" className="h-3.5 w-3.5" />
                                                     Hapus
@@ -299,7 +289,7 @@ export default function Journal({ entries: entriesProp = [] }) {
                                 </div>
 
                                 {filteredEntries.length === 0 && (
-                                    <div className="rounded-2xl border border-dashed border-taupe/40 bg-ivory-light px-6 py-14 text-center text-sm text-mocha">
+                                    <div className="rounded-2xl border border-dashed border-sand/60 bg-ivory-light growspace-glass-card px-6 py-14 text-center text-sm text-mocha">
                                         Belum ada catatan yang cocok dengan pencarian ini.
                                     </div>
                                 )}
@@ -307,7 +297,7 @@ export default function Journal({ entries: entriesProp = [] }) {
                         )}
                     </div>
 
-                    <aside className="h-fit rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card lg:sticky lg:top-24">
+                    <aside className="h-fit rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card lg:sticky lg:top-24">
                         <div className="space-y-1">
                             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-taupe">
                                 {editingId ? 'Sunting catatan' : 'Tulis baru'}
@@ -411,3 +401,4 @@ export default function Journal({ entries: entriesProp = [] }) {
         </PesertaLayout>
     );
 }
+

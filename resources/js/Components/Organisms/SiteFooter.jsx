@@ -9,6 +9,7 @@ const DEFAULT_COLUMNS = [
             { label: 'Beranda', href: '/' },
             { label: 'Kegiatan', href: '/events' },
             { label: 'Artikel', href: '/articles' },
+            { label: 'Galeri', href: '/galeri' },
         ],
     },
     {
@@ -38,7 +39,7 @@ export default function SiteFooter({
     const year = new Date().getFullYear();
 
     return (
-        <footer className={`border-t border-taupe/25 bg-ivory-light ${className}`.trim()}>
+        <footer className={`border-t border-taupe/25 bg-espresso ${className}`.trim()}>
             <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-4">
                 <div className="space-y-4 md:col-span-2">
                     <Link href="/" className="inline-flex items-center gap-3">
@@ -46,16 +47,16 @@ export default function SiteFooter({
                             <Icon name="sparkles" className="h-5 w-5" />
                         </span>
                         <span className="leading-tight">
-                            <span className="block font-serif text-xl font-semibold text-espresso">
+                            <span className="block font-serif text-xl font-semibold text-[#FAF0D7] drop-shadow-[0_2px_6px_rgba(18,10,6,0.85)]">
                                 {brand}
                             </span>
-                            <span className="block text-[10px] uppercase tracking-[0.18em] text-taupe">
+                            <span className="block text-[10px] uppercase tracking-[0.18em] text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)]">
                                 {subBrand}
                             </span>
                         </span>
                     </Link>
 
-                    <p className="max-w-md text-sm leading-relaxed text-mocha/85">
+                    <p className="max-w-md text-sm leading-relaxed text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)]">
                         {description}
                     </p>
 
@@ -67,7 +68,7 @@ export default function SiteFooter({
 
                 {columns.map((column) => (
                     <div key={column.title}>
-                        <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mocha">
+                        <h3 className="mb-4 font-serif text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)]">
                             {column.title}
                         </h3>
                         <ul className="space-y-2.5">
@@ -75,7 +76,7 @@ export default function SiteFooter({
                                 <li key={link.href}>
                                     <Link
                                         href={link.href}
-                                        className="text-sm text-taupe transition-colors duration-200 hover:text-espresso"
+                                        className="text-sm text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)] transition-colors duration-200 hover:text-[#FAF0D7]"
                                     >
                                         {link.label}
                                     </Link>
@@ -87,14 +88,14 @@ export default function SiteFooter({
             </div>
 
             <div className="border-t border-sand/70">
-                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-5 text-xs text-taupe sm:flex-row">
+                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-5 text-xs text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)] sm:flex-row">
                     <p>© {year} {brand}. Dibangun dengan sakinah.</p>
                     <div className="flex flex-wrap items-center justify-center gap-4">
                         {socials.map((social) => (
                             <a
                                 key={social.label}
                                 href={social.href}
-                                className="inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-espresso"
+                                className="inline-flex items-center gap-1.5 text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)] transition-colors duration-200 hover:text-[#FAF0D7]"
                             >
                                 <Icon name={social.icon} className="h-3.5 w-3.5" />
                                 {social.label}

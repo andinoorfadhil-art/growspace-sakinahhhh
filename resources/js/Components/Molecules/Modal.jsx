@@ -47,7 +47,7 @@ export default function Modal({
         >
             <div
                 onClick={(clickEvent) => clickEvent.stopPropagation()}
-                className={`w-full ${SIZES[size] ?? SIZES.md} rounded-3xl border border-taupe/25 bg-ivory-light shadow-editorial`.trim()}
+                className={`w-full ${SIZES[size] ?? SIZES.md} rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card shadow-editorial`.trim()}
             >
                 <div className="flex items-start justify-between gap-4 border-b border-sand/70 px-6 py-5">
                     <div>
@@ -82,3 +82,4 @@ export default function Modal({
         </div>
     );
 }
+

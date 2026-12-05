@@ -7,6 +7,19 @@ use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends FormRequest
 {
+    /**
+     * @var array<int, string>
+     */
+    private const DISTRICTS = [
+        'Telanaipura',
+        'Jambi Timur',
+        'Jambi Selatan',
+        'Danau Sipin',
+        'Paal Merah',
+        'Alam Barajo',
+        'Muara Bulian',
+    ];
+
     public function authorize(): bool
     {
         return true;
@@ -26,18 +39,9 @@ class UpdateProfileRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($this->user()?->id),
             ],
             'phone' => ['required', 'regex:/^0?8\d{8,12}$/'],
-            'district' => [
-                'required',
-                Rule::in([
-                    'Telanaipura',
-                    'Jambi Timur',
-                    'Jambi Selatan',
-                    'Danau Sipin',
-                    'Paal Merah',
-                    'Alam Barajo',
-                    'Muara Bulian',
-                ]),
-            ],
+            'district' => $this->user()?->isParticipant()
+                ? ['required', Rule::in(self::DISTRICTS)]
+                : ['sometimes', 'required', Rule::in(self::DISTRICTS)],
             'growth_goal' => ['nullable', 'string', 'max:1000'],
         ];
     }

@@ -331,9 +331,21 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($articles as $data) {
+            $rentalSettings = [
+                'menanam-sakinah-di-rumah' => [15000, '14 Hari'],
+                'adab-belajar-ilmu-untuk-keseharian' => [10000, '7 Hari'],
+                'cerita-kecil-tentang-ukhuwah-di-jambi' => [0, '7 Hari'],
+                'menemani-anak-belajar-sabar' => [12000, '7 Hari'],
+                'merawat-niat-di-tengah-sibuk' => [10000, '7 Hari'],
+                'daftar-kecil-untuk-rumah-tenang' => [0, '7 Hari'],
+            ];
+            [$hargaSewa, $durasiSewa] = $rentalSettings[$data['slug']] ?? [10000, '7 Hari'];
+
             Article::create([
                 ...$data,
                 'author_id' => $admin->id,
+                'harga_sewa' => $hargaSewa,
+                'durasi_sewa' => $durasiSewa,
             ]);
         }
     }
@@ -533,18 +545,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedSettings(): void
     {
-        $settings = [
-            'community_name' => 'Muslimah Sakinah Jambi',
-            'contact_email' => 'halo@growspace.test',
-            'contact_whatsapp' => '081280001111',
-            'activity_radius' => 'Kota Jambi dan sekitarnya',
-            'address' => 'Jl. Jend. Sudirman No. 45, Jambi',
-            'reminder' => '1',
-            'weekly_digest' => '1',
-            'auto_publish' => '0',
-        ];
-
-        foreach ($settings as $key => $value) {
+        foreach (Setting::DEFAULTS as $key => $value) {
             Setting::create([
                 'key' => $key,
                 'value' => $value,

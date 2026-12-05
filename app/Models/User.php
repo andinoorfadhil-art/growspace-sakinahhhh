@@ -61,6 +61,11 @@ class User extends Authenticatable
         return $this->hasMany(Article::class, 'author_id');
     }
 
+    public function bookRentals(): HasMany
+    {
+        return $this->hasMany(BookRental::class);
+    }
+
     public function assessments(): HasMany
     {
         return $this->hasMany(Assessment::class);

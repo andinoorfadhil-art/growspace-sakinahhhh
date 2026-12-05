@@ -3,11 +3,11 @@ import Input from '../Atoms/Input';
 import Label from '../Atoms/Label';
 
 const CONTROL_BASE =
-    'w-full rounded-xl bg-ivory-light px-4 py-2.5 text-sm text-espresso placeholder:text-taupe/80 border focus:outline-none focus:ring-2 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed';
+    'w-full rounded-xl bg-ivory-light px-4 py-2.5 text-sm text-espresso placeholder:text-taupe border focus:outline-none focus:ring-2 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed';
 
 const BORDER_CLASSES = {
-    normal: 'border-sand focus:border-mocha focus:ring-gold/30',
-    error: 'border-red-700/60 focus:border-red-700 focus:ring-red-700/20',
+    normal: 'border-sand focus:border-gold focus:ring-gold/30',
+    error: 'border-mocha/50 focus:border-mocha focus:ring-sand/30',
 };
 
 export default function FormField({
@@ -107,7 +107,7 @@ export default function FormField({
                 <p
                     id={`${fieldId}-error`}
                     role="alert"
-                    className="mt-1.5 flex items-start gap-1.5 text-xs text-[#7A3229]"
+                    className="mt-1.5 flex items-start gap-1.5 text-xs text-mocha"
                 >
                     <Icon name="x-circle" className="mt-px h-3.5 w-3.5 shrink-0" />
                     <span>{errorMessage}</span>

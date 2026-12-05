@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { router, usePage } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import Avatar from '../../Components/Atoms/Avatar';
 import Badge from '../../Components/Atoms/Badge';
 import Button from '../../Components/Atoms/Button';
 import Icon from '../../Components/Atoms/Icon';
 import FormField from '../../Components/Molecules/FormField';
-import { formatMonthYear, presentRegistration } from '../../Data/presenters';
+import { formatDate, formatMonthYear, formatRupiah, presentRegistration } from '../../Data/presenters';
 import AdminLayout from '../../Layouts/AdminLayout';
 
 export default function Reports({
@@ -16,8 +16,9 @@ export default function Reports({
     districtCounts = {},
     eventCounts = {},
     summary = {},
+    rentalIncome = {},
+    eventIncome = {},
 }) {
-    const flash = usePage().props.flash;
     const [selectedPeriod, setSelectedPeriod] = useState(period);
     const [notice, setNotice] = useState('');
 
@@ -94,7 +95,7 @@ export default function Reports({
         setNotice('Ringkasan laporan berhasil diunduh.');
     };
 
-    const displayedNotice = flash?.status || notice;
+    const displayedNotice = notice;
 
     return (
         <AdminLayout
@@ -105,16 +106,16 @@ export default function Reports({
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div className="space-y-3">
                         <Badge variant="gold">Laporan</Badge>
-                        <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+                        <h1 className="font-serif text-3xl font-semibold text-[#FAF0D7] drop-shadow-[0_2px_6px_rgba(18,10,6,0.85)] sm:text-4xl">
                             Laporan Komunitas
                         </h1>
-                        <p className="text-sm text-mocha/85">
+                        <p className="text-sm text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)]">
                             Ringkasan pendaftaran, keaktifan anggota, dan sebaran domisili
                             untuk membantu evaluasi kegiatan.
                         </p>
                     </div>
 
-                    <Button variant="outline" size="sm" onClick={downloadSummary}>
+                    <Button variant="outline" size="sm" onClick={downloadSummary} className="border-[#E8CFA0]/80! text-[#FAF0D7]! bg-[#24150E]/45! backdrop-blur-xs hover:bg-[#FAF0D7]! hover:text-[#38271F]! transition-colors">
                         <Icon name="file-text" className="h-3.5 w-3.5" />
                         Unduh ringkasan
                     </Button>
@@ -123,7 +124,7 @@ export default function Reports({
                 {displayedNotice && (
                     <div
                         role="status"
-                        className="flex items-start gap-2 rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
+                        className="flex items-start gap-2 rounded-xl border border-gold/30 bg-gold/10 p-4 text-sm text-mocha"
                     >
                         <Icon name="check-circle" className="mt-px h-4 w-4 shrink-0" />
                         <span>{displayedNotice}</span>
@@ -155,7 +156,7 @@ export default function Reports({
                     ].map((item) => (
                         <div
                             key={item.label}
-                            className="flex items-center justify-between gap-4 rounded-2xl border border-taupe/25 bg-ivory-light p-5 shadow-card"
+                            className="flex items-center justify-between gap-4 rounded-2xl border border-sand/60 bg-ivory-light growspace-glass-card p-5 shadow-card"
                         >
                             <div>
                                 <p className="text-xs text-taupe">{item.label}</p>
@@ -163,12 +164,150 @@ export default function Reports({
                                     {item.value}
                                 </p>
                             </div>
-                            <Icon name={item.icon} className="h-6 w-6 text-gold" />
+                            <Icon name={item.icon} className="h-6 w-6 text-taupe" />
                         </div>
                     ))}
                 </section>
 
-                <section className="rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8">
+                <section className="space-y-4 rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="space-y-1">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-taupe">
+                                Pustaka Sakinah
+                            </p>
+                            <h2 className="font-serif text-2xl font-semibold text-espresso">
+                                Pemasukan Sewa Buku
+                            </h2>
+                        </div>
+                        <Badge variant="ivory">{rentalIncome.active_count ?? 0} sewa aktif</Badge>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <div className="rounded-2xl border border-gold/40 bg-gold/10 p-5">
+                            <p className="text-xs text-taupe">Pemasukan Lunas</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {formatRupiah(rentalIncome.total_paid ?? 0)}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">
+                                {rentalIncome.paid_count ?? 0} transaksi lunas
+                            </p>
+                        </div>
+                        <div className="rounded-2xl border border-sand/70 bg-ivory p-5">
+                            <p className="text-xs text-taupe">Menunggu Pembayaran</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {formatRupiah(rentalIncome.total_pending ?? 0)}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">
+                                {rentalIncome.pending_count ?? 0} transaksi menunggu
+                            </p>
+                        </div>
+                        <div className="rounded-2xl border border-sand/70 bg-ivory p-5">
+                            <p className="text-xs text-taupe">Total Transaksi</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {rentalIncome.total_transactions ?? 0}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">
+                                Seluruh pengajuan sewa buku
+                            </p>
+                        </div>
+                        <div className="rounded-2xl border border-sand/70 bg-ivory p-5">
+                            <p className="text-xs text-taupe">Sewa Aktif</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {rentalIncome.active_count ?? 0}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">
+                                Menunggu konfirmasi atau sedang disewa
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="space-y-4 rounded-3xl border border-sand/60 bg-[#FAF7F2] p-6 shadow-card sm:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="space-y-1">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-taupe">
+                                Kegiatan
+                            </p>
+                            <h2 className="font-serif text-2xl font-semibold text-espresso">
+                                Rekap Keuangan Kegiatan
+                            </h2>
+                        </div>
+                        <Badge variant="ivory">{eventIncome.total_transactions ?? 0} transaksi berbayar</Badge>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <div className="rounded-2xl border border-gold/40 bg-gold/10 p-5">
+                            <p className="text-xs text-taupe">Total Pemasukan Lunas</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {formatRupiah(eventIncome.total_paid ?? 0)}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">{eventIncome.paid_count ?? 0} pendaftar lunas</p>
+                        </div>
+                        <div className="rounded-2xl border border-sand/70 bg-ivory p-5">
+                            <p className="text-xs text-taupe">Menunggu Verifikasi / Belum Bayar</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {formatRupiah(eventIncome.total_pending ?? 0)}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">{eventIncome.pending_count ?? 0} pendaftar belum lunas</p>
+                        </div>
+                        <div className="rounded-2xl border border-sand/70 bg-ivory p-5">
+                            <p className="text-xs text-taupe">Total Pendaftar Berbayar / Transaksi</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {eventIncome.total_transactions ?? 0}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">Transaksi berbayar tercatat</p>
+                        </div>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border border-sand/70 bg-ivory-light growspace-glass-card">
+                        <table className="w-full min-w-[720px] text-left text-sm">
+                            <thead className="border-b border-sand/70 bg-sand/30 text-[11px] uppercase tracking-[0.1em] text-taupe">
+                                <tr>
+                                    <th className="px-4 py-3 font-medium">Anggota</th>
+                                    <th className="px-4 py-3 font-medium">Kegiatan</th>
+                                    <th className="px-4 py-3 font-medium">Nominal</th>
+                                    <th className="px-4 py-3 font-medium">Metode</th>
+                                    <th className="px-4 py-3 font-medium">Status</th>
+                                    <th className="px-4 py-3 font-medium">Tanggal Bayar</th>
+                                    <th className="px-4 py-3 font-medium">Bukti</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-sand/70">
+                                {(eventIncome.payments ?? []).length === 0 ? (
+                                    <tr>
+                                        <td colSpan={7} className="px-4 py-10 text-center text-sm text-taupe">
+                                            Belum ada pembayaran kegiatan berbayar.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    (eventIncome.payments ?? []).map((payment) => (
+                                        <tr key={payment.id}>
+                                            <td className="px-4 py-3 text-espresso">{payment.member_name ?? 'Anggota'}</td>
+                                            <td className="px-4 py-3 text-mocha/85">{payment.event_title ?? 'Kegiatan GrowSpace'}</td>
+                                            <td className="px-4 py-3 font-medium text-espresso">{formatRupiah(payment.nominal_bayar ?? 0)}</td>
+                                            <td className="px-4 py-3 text-mocha/85">{payment.metode_pembayaran ?? '-'}</td>
+                                            <td className="px-4 py-3">
+                                                <Badge variant={payment.status_pembayaran === 'Lunas' ? 'success' : payment.status_pembayaran === 'Menunggu Verifikasi' ? 'gold' : 'warning'}>
+                                                    {payment.status_pembayaran ?? 'Belum Bayar'}
+                                                </Badge>
+                                            </td>
+                                            <td className="px-4 py-3 text-xs text-taupe">{payment.tanggal_bayar ? formatDate(payment.tanggal_bayar) : '-'}</td>
+                                            <td className="px-4 py-3 text-xs">
+                                                {payment.bukti_pembayaran_url ? (
+                                                    <a href={payment.bukti_pembayaran_url} target="_blank" rel="noreferrer" className="font-medium text-mocha underline">
+                                                        Lihat Bukti
+                                                    </a>
+                                                ) : '-'}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section className="rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8">
                     <FormField
                         id="admin-report-period"
                         name="period"
@@ -180,7 +319,7 @@ export default function Reports({
                         className="sm:max-w-xs"
                     />
 
-                    <div className="mt-6 overflow-x-auto rounded-2xl border border-sand/70 bg-ivory">
+                    <div className="mt-6 overflow-x-auto rounded-2xl border border-sand/70 bg-ivory-light growspace-glass-card">
                         <table className="w-full min-w-[640px] text-left text-sm">
                             <thead className="border-b border-sand/70 bg-sand/30 text-[11px] uppercase tracking-[0.1em] text-taupe">
                                 <tr>
@@ -247,7 +386,7 @@ export default function Reports({
                 </section>
 
                 <section className="grid gap-6 lg:grid-cols-2">
-                    <div className="rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8">
+                    <div className="rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8">
                         <h2 className="font-serif text-2xl font-semibold text-espresso">
                             Kegiatan terpopuler
                         </h2>
@@ -267,7 +406,7 @@ export default function Reports({
                                             <span className="min-w-0 truncate text-mocha/85">
                                                 {eventTitles[eventId] ?? `Kegiatan #${eventId}`}
                                             </span>
-                                            <span className="shrink-0 font-medium text-espresso">
+                                            <span className="shrink-0 font-serif font-medium text-espresso">
                                                 {count} pendaftar
                                             </span>
                                         </div>
@@ -285,7 +424,7 @@ export default function Reports({
                         </div>
                     </div>
 
-                    <div className="rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8">
+                    <div className="rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8">
                         <h2 className="font-serif text-2xl font-semibold text-espresso">
                             Anggota per kecamatan
                         </h2>
@@ -298,13 +437,13 @@ export default function Reports({
                                 <div key={district} className="space-y-2">
                                     <div className="flex items-center justify-between gap-3 text-xs">
                                         <span className="text-mocha/85">{district}</span>
-                                        <span className="font-medium text-espresso">
+                                        <span className="font-serif font-medium text-espresso">
                                             {count} anggota
                                         </span>
                                     </div>
                                     <div className="h-2 w-full overflow-hidden rounded-full bg-sand/50">
                                         <div
-                                            className="h-full rounded-full bg-mocha"
+                                            className="h-full rounded-full bg-ivory-light"
                                             style={{
                                                 width: `${(count / maxDistrictCount) * 100}%`,
                                             }}
@@ -316,7 +455,7 @@ export default function Reports({
                     </div>
                 </section>
 
-                <section className="rounded-3xl border border-taupe/25 bg-espresso p-6 text-ivory shadow-editorial sm:p-8">
+                <section className="rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 text-espresso shadow-editorial sm:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="space-y-2">
                             <Badge variant="gold">Catatan agregat</Badge>
@@ -324,7 +463,7 @@ export default function Reports({
                                 Indeks muhasabah komunitas {summary.averageIndex ?? 0}% pada{' '}
                                 {summary.period ?? '—'}.
                             </p>
-                            <p className="max-w-2xl text-xs text-ivory/70">
+                            <p className="max-w-2xl text-xs text-mocha/70">
                                 Angka ini merupakan rata-rata agregat. Laporan tidak memuat
                                 jawaban atau jurnal pribadi peserta.
                             </p>
@@ -338,3 +477,4 @@ export default function Reports({
         </AdminLayout>
     );
 }
+

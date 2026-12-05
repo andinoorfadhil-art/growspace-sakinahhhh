@@ -3,18 +3,31 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\BookRental;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Models\Gallery;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PublicController extends Controller
 {
-    public function home(Request $request): Response
+    public function home(Request $request): Response|RedirectResponse
     {
+        if (auth()->check()) {
+            /** @var User $user */
+            $user = auth()->user();
+
+            return redirect()->route(
+                $user->isAdmin() ? 'admin.dashboard' : 'peserta.dashboard',
+            );
+        }
+
         return Inertia::render('Welcome', [
             'stats' => [
                 [
@@ -34,17 +47,22 @@ class PublicController extends Controller
                     'trend' => 'neutral',
                 ],
                 [
-                    'label' => 'Artikel pembinaan',
+                    'label' => 'Buku pustaka',
                     'value' => (string) Article::published()->count(),
                     'icon' => 'book-open',
                     'accent' => 'mocha',
-                    'note' => 'Tulisan yang sudah terbit',
+                    'note' => 'Katalog siap dipinjam',
                     'trend' => 'up',
                 ],
             ],
             'events' => $this->publishedEvents(),
             'articles' => $this->publishedArticles(),
             'myRegistrations' => $this->myRegistrations($request),
+            'galleries' => Gallery::query()
+                ->where('is_published', true)
+                ->latest()
+                ->limit(6)
+                ->get(['id', 'title', 'category', 'image_path', 'description', 'event_date', 'location', 'is_published']),
         ]);
     }
 
@@ -59,7 +77,7 @@ class PublicController extends Controller
     public function event(string $slug, Request $request): Response
     {
         $event = Event::query()
-            ->where('slug', $slug)
+            ->where(fn ($query) => $query->where('slug', $slug)->orWhere('id', $slug))
             ->whereIn('status', ['upcoming', 'completed'])
             ->with('registrations:id,event_id,status')
             ->firstOrFail();
@@ -77,20 +95,37 @@ class PublicController extends Controller
         ]);
     }
 
-    public function articles(): Response
+    public function articles(Request $request): Response
     {
+        $user = $request->user();
+
+        $myRentals = $user?->isParticipant()
+            ? BookRental::query()
+                ->where('user_id', $user->id)
+                ->with('article:id,title,slug')
+                ->latest('created_at')
+                ->get()
+            : new Collection;
+
         return Inertia::render('Public/Articles', [
             'articles' => $this->publishedArticles(),
+            'myRentals' => $myRentals,
         ]);
     }
 
-    public function article(string $slug): Response
+    public function article(string $slug, Request $request): Response
     {
-        $article = Article::query()
-            ->where('slug', $slug)
-            ->where('status', 'published')
-            ->with('author:id,name')
-            ->firstOrFail();
+        $articleQuery = Article::query()
+            ->where(
+                fn ($query) => $query->where('slug', $slug)->orWhere('id', $slug),
+            )
+            ->with('author:id,name');
+
+        if (! Auth::user()?->isAdmin()) {
+            $articleQuery->where('status', 'published');
+        }
+
+        $article = $articleQuery->firstOrFail();
 
         $relatedArticles = Article::query()
             ->where('status', 'published')
@@ -101,9 +136,48 @@ class PublicController extends Controller
             ->limit(3)
             ->get();
 
+        $user = $request->user();
+        $myRentals = $user?->isParticipant()
+            ? BookRental::query()
+                ->where('user_id', $user->id)
+                ->where('article_id', $article->id)
+                ->latest('created_at')
+                ->get()
+            : new Collection;
+
+        $activeRental = $myRentals->first(
+            fn (BookRental $rental): bool => in_array($rental->status, [
+                BookRental::STATUS_MENUNGGU,
+                BookRental::STATUS_SEDANG_DISEWA,
+            ], true),
+        );
+
         return Inertia::render('Public/ArticleDetail', [
             'article' => $article,
             'relatedArticles' => $relatedArticles,
+            'myRentals' => $myRentals,
+            'myRental' => $activeRental,
+        ]);
+    }
+
+    public function gallery(): Response
+    {
+        $galleryItems = Gallery::where('is_published', true)
+            ->latest()
+            ->get()
+            ->map(fn (Gallery $gallery): array => [
+                'id' => $gallery->id,
+                'title' => $gallery->title,
+                'category' => $gallery->category,
+                'date' => $gallery->event_date?->toDateString(),
+                'location' => $gallery->location ?: 'Jambi',
+                'story' => $gallery->description ?: 'Dokumentasi kegiatan komunitas GrowSpace Sakinah Jambi.',
+                'image' => $gallery->image_url,
+            ])
+            ->all();
+
+        return Inertia::render('Public/Gallery', [
+            'galleryItems' => $galleryItems,
         ]);
     }
 
@@ -145,6 +219,17 @@ class PublicController extends Controller
 
         return EventRegistration::query()
             ->where('user_id', $user->id)
-            ->get(['id', 'event_id', 'status', 'notes', 'created_at']);
+            ->get([
+                'id',
+                'event_id',
+                'status',
+                'notes',
+                'created_at',
+                'nominal_bayar',
+                'metode_pembayaran',
+                'bukti_pembayaran',
+                'status_pembayaran',
+                'tanggal_bayar',
+            ]);
     }
 }

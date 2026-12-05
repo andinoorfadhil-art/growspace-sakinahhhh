@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { router, usePage } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import Avatar from '../../Components/Atoms/Avatar';
 import Badge from '../../Components/Atoms/Badge';
 import Button from '../../Components/Atoms/Button';
@@ -21,7 +21,6 @@ export default function Members({
     districts = [],
     filters = { search: '', district: '', status: '' },
 }) {
-    const flash = usePage().props.flash;
     const [query, setQuery] = useState(filters.search ?? '');
     const [districtFilter, setDistrictFilter] = useState(filters.district ?? '');
     const [statusFilter, setStatusFilter] = useState(filters.status ?? '');
@@ -68,23 +67,14 @@ export default function Members({
             <div className="space-y-8">
                 <header className="space-y-3">
                     <Badge variant="gold">Direktori komunitas</Badge>
-                    <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+                    <h1 className="font-serif text-3xl font-semibold text-[#FAF0D7] drop-shadow-[0_2px_6px_rgba(18,10,6,0.85)] sm:text-4xl">
                         Anggota Komunitas
                     </h1>
-                    <p className="text-sm text-mocha/85">
+                    <p className="text-sm text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)]">
                         Kenali anggota Muslimah Sakinah Jambi dan pantau status keaktifan mereka.
                         Data jurnal pribadi tidak ditampilkan di panel admin.
                     </p>
                 </header>
-
-                {flash?.status && (
-                    <div
-                        role="status"
-                        className="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
-                    >
-                        {flash.status}
-                    </div>
-                )}
 
                 <section className="grid gap-4 sm:grid-cols-3">
                     {[
@@ -94,7 +84,7 @@ export default function Members({
                     ].map((item) => (
                         <div
                             key={item.label}
-                            className="flex items-center justify-between gap-4 rounded-2xl border border-taupe/25 bg-ivory-light p-5 shadow-card"
+                            className="flex items-center justify-between gap-4 rounded-2xl border border-sand/60 bg-ivory-light growspace-glass-card p-5 shadow-card"
                         >
                             <div>
                                 <p className="text-xs text-taupe">{item.label}</p>
@@ -102,12 +92,12 @@ export default function Members({
                                     {item.value}
                                 </p>
                             </div>
-                            <Icon name={item.icon} className="h-6 w-6 text-gold" />
+                            <Icon name={item.icon} className="h-6 w-6 text-taupe" />
                         </div>
                     ))}
                 </section>
 
-                <section className="space-y-5 rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8">
+                <section className="space-y-5 rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8">
                     <SearchBar
                         id="admin-member-search"
                         value={query}
@@ -165,13 +155,13 @@ export default function Members({
                         <h2 className="font-serif text-2xl font-semibold text-espresso">
                             Daftar anggota
                         </h2>
-                        <span className="text-xs text-taupe">
+                        <span className="font-serif text-sm text-taupe">
                             {memberList.length} anggota
                         </span>
                     </div>
 
                     {memberList.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-taupe/40 bg-ivory-light p-10 text-center text-sm text-taupe">
+                        <div className="rounded-2xl border border-dashed border-sand/60 bg-ivory-light growspace-glass-card p-10 text-center text-sm text-taupe">
                             Tidak ada anggota yang cocok dengan pencarian ini.
                         </div>
                     ) : (
@@ -179,7 +169,7 @@ export default function Members({
                             {memberList.map((member) => (
                                 <article
                                     key={member.id}
-                                    className="flex flex-col gap-5 rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card"
+                                    className="flex flex-col gap-5 rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card"
                                 >
                                     <div className="flex items-start gap-4">
                                         <Avatar name={member.name} size="lg" />
@@ -204,7 +194,7 @@ export default function Members({
                                             <p className="flex items-center gap-2 text-xs text-taupe">
                                                 <Icon
                                                     name="map-pin"
-                                                    className="h-3.5 w-3.5 text-gold"
+                                                    className="h-3.5 w-3.5 text-mocha"
                                                 />
                                                 {member.district}
                                             </p>
@@ -213,11 +203,11 @@ export default function Members({
 
                                     <div className="grid gap-2 text-xs text-mocha/85">
                                         <p className="flex items-center gap-2">
-                                            <Icon name="user" className="h-4 w-4 text-gold" />
+                                            <Icon name="user" className="h-4 w-4 text-taupe" />
                                             {member.email}
                                         </p>
                                         <p className="flex items-center gap-2">
-                                            <Icon name="clipboard" className="h-4 w-4 text-gold" />
+                                            <Icon name="clipboard" className="h-4 w-4 text-taupe" />
                                             {member.whatsapp}
                                         </p>
                                     </div>
@@ -294,13 +284,13 @@ export default function Members({
             >
                 {selectedMember && (
                     <div className="space-y-6">
-                        <div className="flex items-center gap-4 rounded-2xl bg-espresso p-5 text-ivory">
+                        <div className="flex items-center gap-4 rounded-2xl bg-ivory-light growspace-glass-card p-5 text-espresso">
                             <Avatar name={selectedMember.name} size="lg" />
                             <div className="min-w-0">
                                 <h3 className="font-serif text-xl">
                                     {selectedMember.name}
                                 </h3>
-                                <p className="mt-1 text-xs text-ivory/70">
+                                <p className="mt-1 text-xs text-mocha/70">
                                     Bergabung {selectedMember.joinedAt}
                                 </p>
                             </div>
@@ -338,10 +328,10 @@ export default function Members({
                             ].map((item) => (
                                 <div
                                     key={item.label}
-                                    className="rounded-2xl border border-sand/70 bg-ivory p-4"
+                                    className="rounded-2xl border border-sand/70 bg-ivory-light growspace-glass-card p-4"
                                 >
                                     <dt className="flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-taupe">
-                                        <Icon name={item.icon} className="h-3.5 w-3.5 text-gold" />
+                                        <Icon name={item.icon} className="h-3.5 w-3.5 text-taupe" />
                                         {item.label}
                                     </dt>
                                     <dd className="mt-2 break-words text-sm text-espresso">
@@ -351,7 +341,7 @@ export default function Members({
                             ))}
                         </dl>
 
-                        <div className="rounded-2xl border border-sand/70 bg-ivory p-4">
+                        <div className="rounded-2xl border border-sand/70 bg-ivory-light growspace-glass-card p-4">
                             <p className="text-[11px] uppercase tracking-[0.12em] text-taupe">
                                 Tujuan bertumbuh
                             </p>
@@ -370,3 +360,4 @@ export default function Members({
         </AdminLayout>
     );
 }
+

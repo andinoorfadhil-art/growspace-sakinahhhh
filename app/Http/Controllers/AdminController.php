@@ -11,8 +11,10 @@ use App\Http\Requests\UpdateSettingsRequest;
 use App\Models\Article;
 use App\Models\Assessment;
 use App\Models\AssessmentDimension;
+use App\Models\BookRental;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Models\Gallery;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,56 +34,56 @@ class AdminController extends Controller
 {
     public function dashboard(): Response
     {
-        $totalMembers = User::where('role', 'peserta')->count();
-        $activeMembers = User::where('role', 'peserta')->where('is_active', true)->count();
-        $publishedArticles = Article::published()->count();
-        $draftArticles = Article::where('status', 'draft')->count();
+        $latestEvents = Event::query()
+            ->orderByDesc('event_date')
+            ->limit(12)
+            ->get(['id', 'title', 'slug', 'category', 'event_date', 'location', 'status', 'biaya_pendaftaran']);
 
-        $recentRegistrations = EventRegistration::query()
-            ->with(['user:id,name,district', 'event:id,title,slug'])
-            ->latest('created_at')
-            ->limit(5)
-            ->get();
+        $latestArticles = Article::query()
+            ->latest()
+            ->limit(12)
+            ->get(['id', 'title', 'slug', 'category', 'summary', 'cover_image', 'harga_sewa', 'durasi_sewa', 'status', 'published_at', 'created_at']);
 
-        $communitySummary = $this->communityAssessmentSummary();
+        $latestGalleries = Gallery::query()
+            ->latest()
+            ->limit(12)
+            ->get(['id', 'title', 'category', 'image_path', 'event_date', 'location', 'is_published']);
 
         return Inertia::render('Admin/Dashboard', [
-            'stats' => [
-                [
-                    'label' => 'Anggota aktif',
-                    'value' => (string) $activeMembers,
-                    'icon' => 'users',
-                    'accent' => 'gold',
-                    'note' => "dari {$totalMembers} anggota terdaftar",
-                    'trend' => 'up',
-                ],
-                [
-                    'label' => 'Kegiatan terjadwal',
-                    'value' => (string) Event::upcoming()->count(),
-                    'icon' => 'calendar',
-                    'accent' => 'espresso',
-                    'note' => 'Kajian dengan status mendatang',
-                    'trend' => 'neutral',
-                ],
-                [
-                    'label' => 'Indeks muhasabah',
-                    'value' => $communitySummary['averageIndex'].'%',
-                    'icon' => 'sparkles',
-                    'accent' => 'mocha',
-                    'note' => $communitySummary['totalRespondents'].' responden terakhir',
-                    'trend' => 'up',
-                ],
-                [
-                    'label' => 'Artikel terbit',
-                    'value' => (string) $publishedArticles,
-                    'icon' => 'file-text',
-                    'accent' => 'sand',
-                    'note' => "{$draftArticles} draf menunggu",
-                    'trend' => 'up',
-                ],
+            'latestEvents' => $latestEvents,
+            'latestArticles' => $latestArticles,
+            'latestGalleries' => $latestGalleries,
+            'communitySettings' => $this->currentSettings(),
+        ]);
+    }
+
+    public function showEvent(Event $event): Response
+    {
+        $event->load(['registrations' => fn ($query) => $query->with('user:id,name')->latest('created_at')]);
+        $coverImageUrl = $event->cover_image_url;
+
+        return Inertia::render('Admin/Events/Show', [
+            'event' => [
+                ...$event->toArray(),
+                'cover_image_url' => $coverImageUrl,
+                'image_url' => $coverImageUrl,
+                'thumbnail_url' => $coverImageUrl,
             ],
-            'recentRegistrations' => $recentRegistrations,
-            'communitySummary' => $communitySummary,
+        ]);
+    }
+
+    public function showArticle(Article $article): Response
+    {
+        $article->load('author:id,name');
+        $coverImageUrl = $article->cover_image_url;
+
+        return Inertia::render('Admin/Articles/Show', [
+            'article' => [
+                ...$article->toArray(),
+                'cover_image_url' => $coverImageUrl,
+                'image_url' => $coverImageUrl,
+                'thumbnail_url' => $coverImageUrl,
+            ],
         ]);
     }
 
@@ -93,6 +95,7 @@ class AdminController extends Controller
                 ->orderByDesc('event_date')
                 ->get(),
             'categories' => ['Kajian', 'Workshop', 'Komunitas', 'Parenting', 'Tahsin', 'Literasi'],
+            'eventIncome' => $this->eventIncomeSummary(),
         ]);
     }
 
@@ -102,9 +105,10 @@ class AdminController extends Controller
         $coverPath = $this->storeCoverImage($request->file('cover_image'), 'events');
 
         Event::create([
-            ...Arr::except($validated, ['cover_image']),
+            ...Arr::except($validated, ['cover_image', 'biaya_pendaftaran']),
             'slug' => $this->uniqueSlug($validated['title'], Event::query()),
             'speaker' => $validated['speaker'] ?: 'Tim Komunitas GrowSpace',
+            'biaya_pendaftaran' => (int) ($validated['biaya_pendaftaran'] ?? 0),
             'cover_image' => $coverPath,
         ]);
 
@@ -114,8 +118,12 @@ class AdminController extends Controller
     public function updateEvent(UpdateEventRequest $request, Event $event): RedirectResponse
     {
         $validated = $request->validated();
-        $data = Arr::except($validated, ['cover_image']);
+        $data = Arr::except($validated, ['cover_image', 'biaya_pendaftaran']);
         $data['speaker'] = $validated['speaker'] ?: 'Tim Komunitas GrowSpace';
+
+        if (array_key_exists('biaya_pendaftaran', $validated)) {
+            $data['biaya_pendaftaran'] = (int) ($validated['biaya_pendaftaran'] ?? 0);
+        }
 
         if ($request->hasFile('cover_image')) {
             $this->deleteCoverImage($event->cover_image);
@@ -135,6 +143,17 @@ class AdminController extends Controller
         return back()->with('status', 'Kegiatan berhasil dihapus.');
     }
 
+    public function updateEventFee(Request $request, Event $event): RedirectResponse
+    {
+        $validated = $request->validate([
+            'biaya_pendaftaran' => ['required', 'integer', 'min:0', 'max:100000000'],
+        ]);
+
+        $event->update(['biaya_pendaftaran' => $validated['biaya_pendaftaran']]);
+
+        return back()->with('status', 'Biaya pendaftaran kegiatan berhasil diperbarui.');
+    }
+
     public function updateAttendance(Request $request, Event $event, EventRegistration $registration): RedirectResponse
     {
         if ($registration->event_id !== $event->id) {
@@ -150,13 +169,62 @@ class AdminController extends Controller
         return back()->with('status', 'Status kehadiran peserta berhasil diperbarui.');
     }
 
+    public function updateRegistrationPayment(Request $request, Event $event, EventRegistration $registration): RedirectResponse
+    {
+        if ($registration->event_id !== $event->id) {
+            abort(404, 'Pendaftaran tidak ditemukan pada kegiatan ini.');
+        }
+
+        $validated = $request->validate([
+            'status_pembayaran' => ['required', Rule::in([
+                EventRegistration::PAYMENT_BELUM_BAYAR,
+                EventRegistration::PAYMENT_MENUNGGU_VERIFIKASI,
+                EventRegistration::PAYMENT_LUNAS,
+            ])],
+        ]);
+
+        $status = $validated['status_pembayaran'];
+
+        $registration->update([
+            'status_pembayaran' => $status,
+            'tanggal_bayar' => $status === EventRegistration::PAYMENT_LUNAS
+                ? ($registration->tanggal_bayar ?? now())
+                : null,
+        ]);
+
+        return back()->with('status', 'Status pembayaran pendaftaran berhasil diperbarui.');
+    }
+
     public function articles(): Response
     {
+        $rentals = BookRental::query()
+            ->with(['user:id,name,phone', 'article:id,title,slug'])
+            ->latest('created_at')
+            ->get();
+
+        $paidRentals = $rentals->where('status_pembayaran', BookRental::PAYMENT_LUNAS);
+        $pendingRentals = $rentals->whereIn('status_pembayaran', [
+            BookRental::PAYMENT_BELUM_BAYAR,
+            BookRental::PAYMENT_MENUNGGU_VERIFIKASI,
+        ]);
+
         return Inertia::render('Admin/Articles', [
             'articles' => Article::query()
                 ->with('author:id,name')
                 ->latest('published_at')
                 ->get(),
+            'rentals' => $rentals,
+            'finance' => [
+                'total_paid' => (int) $paidRentals->sum('harga_sewa'),
+                'total_pending' => (int) $pendingRentals->sum('harga_sewa'),
+                'total_transactions' => $rentals->count(),
+                'paid_count' => $paidRentals->count(),
+                'pending_count' => $pendingRentals->count(),
+                'active_count' => $rentals->whereIn('status', [
+                    BookRental::STATUS_MENUNGGU,
+                    BookRental::STATUS_SEDANG_DISEWA,
+                ])->count(),
+            ],
         ]);
     }
 
@@ -173,7 +241,7 @@ class AdminController extends Controller
             'cover_image' => $coverPath,
         ]);
 
-        return back()->with('status', 'Artikel baru berhasil disimpan.');
+        return back()->with('status', 'Buku baru berhasil disimpan.');
     }
 
     public function updateArticle(UpdateArticleRequest $request, Article $article): RedirectResponse
@@ -194,7 +262,7 @@ class AdminController extends Controller
 
         $article->update($data);
 
-        return back()->with('status', 'Perubahan artikel berhasil disimpan.');
+        return back()->with('status', 'Perubahan buku berhasil disimpan.');
     }
 
     public function destroyArticle(Article $article): RedirectResponse
@@ -202,7 +270,57 @@ class AdminController extends Controller
         $this->deleteCoverImage($article->cover_image);
         $article->delete();
 
-        return back()->with('status', 'Artikel berhasil dihapus.');
+        return back()->with('status', 'Buku berhasil dihapus.');
+    }
+
+    public function updateArticleRental(Request $request, Article $article): RedirectResponse
+    {
+        $validated = $request->validate([
+            'harga_sewa' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'durasi_sewa' => ['required', 'string', 'max:50'],
+        ]);
+
+        $article->update($validated);
+
+        return back()->with('status', 'Harga dan lama sewa buku berhasil diperbarui.');
+    }
+
+    public function updateRentalStatus(Request $request, BookRental $rental): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', Rule::in([
+                BookRental::STATUS_MENUNGGU,
+                BookRental::STATUS_SEDANG_DISEWA,
+                BookRental::STATUS_DIKEMBALIKAN,
+                BookRental::STATUS_DIBATALKAN,
+            ])],
+        ]);
+
+        $rental->update(['status' => $validated['status']]);
+
+        return back()->with('status', 'Status sewa buku berhasil diperbarui.');
+    }
+
+    public function updateRentalPayment(Request $request, BookRental $rental): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status_pembayaran' => ['required', Rule::in([
+                BookRental::PAYMENT_BELUM_BAYAR,
+                BookRental::PAYMENT_MENUNGGU_VERIFIKASI,
+                BookRental::PAYMENT_LUNAS,
+            ])],
+        ]);
+
+        $status = $validated['status_pembayaran'];
+
+        $rental->update([
+            'status_pembayaran' => $status,
+            'tanggal_bayar' => $status === BookRental::PAYMENT_LUNAS
+                ? ($rental->tanggal_bayar?->toDateString() ?? today()->toDateString())
+                : null,
+        ]);
+
+        return back()->with('status', 'Status pembayaran sewa berhasil diperbarui.');
     }
 
     public function members(Request $request): Response
@@ -299,6 +417,9 @@ class AdminController extends Controller
 
         $eventCounts = $registrations->groupBy('event_id')->map(fn (Collection $items) => $items->count())->all();
 
+        $rentalIncome = $this->rentalIncomeSummary();
+        $eventIncome = $this->eventIncomeSummary();
+
         return Inertia::render('Admin/Reports', [
             'registrations' => $registrations,
             'periods' => EventRegistration::query()
@@ -311,6 +432,8 @@ class AdminController extends Controller
             'districtCounts' => $districtCounts,
             'eventCounts' => $eventCounts,
             'summary' => $this->communityAssessmentSummary(),
+            'rentalIncome' => $rentalIncome,
+            'eventIncome' => $eventIncome,
         ]);
     }
 
@@ -323,8 +446,24 @@ class AdminController extends Controller
 
     public function updateSettings(UpdateSettingsRequest $request): RedirectResponse
     {
-        foreach ($request->validated() as $key => $value) {
+        $validated = $request->validated();
+        $heroImage = $request->file('hero_image');
+
+        unset($validated['hero_image']);
+
+        foreach ($validated as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['value' => (string) $value]);
+        }
+
+        if ($heroImage !== null) {
+            $previousHeroImage = Setting::query()->where('key', 'hero_image')->value('value');
+
+            $this->deleteCoverImage($previousHeroImage);
+
+            Setting::updateOrCreate(
+                ['key' => 'hero_image'],
+                ['value' => $this->storeCoverImage($heroImage, 'settings')],
+            );
         }
 
         return back()->with('status', 'Pengaturan komunitas berhasil disimpan.');
@@ -349,6 +488,74 @@ class AdminController extends Controller
         $user->update($profileData);
 
         return back()->with('status', 'Profil admin berhasil disimpan.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function eventIncomeSummary(): array
+    {
+        $registrations = EventRegistration::query()
+            ->with(['user:id,name', 'event:id,title'])
+            ->where('nominal_bayar', '>', 0)
+            ->latest('created_at')
+            ->latest('id')
+            ->get();
+
+        $paidRegistrations = $registrations->where('status_pembayaran', EventRegistration::PAYMENT_LUNAS);
+        $pendingRegistrations = $registrations->whereIn('status_pembayaran', [
+            EventRegistration::PAYMENT_BELUM_BAYAR,
+            EventRegistration::PAYMENT_MENUNGGU_VERIFIKASI,
+        ]);
+
+        return [
+            'total_paid' => (int) $paidRegistrations->sum('nominal_bayar'),
+            'total_pending' => (int) $pendingRegistrations->sum('nominal_bayar'),
+            'paid_count' => $paidRegistrations->count(),
+            'pending_count' => $pendingRegistrations->count(),
+            'total_transactions' => $registrations->count(),
+            'payments' => $registrations
+                ->map(fn (EventRegistration $registration): array => [
+                    'id' => $registration->id,
+                    'event_id' => $registration->event_id,
+                    'event_title' => $registration->event?->title ?? 'Kegiatan GrowSpace',
+                    'member_name' => $registration->user?->name ?? 'Anggota',
+                    'nominal_bayar' => (int) $registration->nominal_bayar,
+                    'metode_pembayaran' => $registration->metode_pembayaran,
+                    'status_pembayaran' => $registration->status_pembayaran,
+                    'tanggal_bayar' => $registration->tanggal_bayar?->toDateTimeString(),
+                    'bukti_pembayaran_url' => $registration->bukti_pembayaran_url,
+                    'created_at' => $registration->created_at?->toDateTimeString(),
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function rentalIncomeSummary(): array
+    {
+        $rentals = BookRental::query()->get(['harga_sewa', 'status_pembayaran', 'status']);
+
+        $paidRentals = $rentals->where('status_pembayaran', BookRental::PAYMENT_LUNAS);
+        $pendingRentals = $rentals->whereIn('status_pembayaran', [
+            BookRental::PAYMENT_BELUM_BAYAR,
+            BookRental::PAYMENT_MENUNGGU_VERIFIKASI,
+        ]);
+
+        return [
+            'total_paid' => (int) $paidRentals->sum('harga_sewa'),
+            'total_pending' => (int) $pendingRentals->sum('harga_sewa'),
+            'paid_count' => $paidRentals->count(),
+            'pending_count' => $pendingRentals->count(),
+            'total_transactions' => $rentals->count(),
+            'active_count' => $rentals->whereIn('status', [
+                BookRental::STATUS_MENUNGGU,
+                BookRental::STATUS_SEDANG_DISEWA,
+            ])->count(),
+        ];
     }
 
     /**
@@ -438,22 +645,7 @@ class AdminController extends Controller
      */
     private function currentSettings(): array
     {
-        $defaults = [
-            'community_name' => 'Muslimah Sakinah Jambi',
-            'contact_email' => 'halo@growspace.test',
-            'contact_whatsapp' => '081280001111',
-            'activity_radius' => 'Kota Jambi dan sekitarnya',
-            'address' => 'Jl. Jend. Sudirman No. 45, Jambi',
-            'reminder' => '1',
-            'weekly_digest' => '1',
-            'auto_publish' => '0',
-        ];
-
-        $saved = Setting::values();
-
-        return collect($defaults)->map(
-            fn (string $default, string $key): string => (string) ($saved[$key] ?? $default),
-        )->all();
+        return Setting::current();
     }
 
     private function storeCoverImage(?UploadedFile $file, string $directory): ?string

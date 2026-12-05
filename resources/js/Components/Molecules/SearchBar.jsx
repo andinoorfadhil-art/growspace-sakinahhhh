@@ -15,6 +15,7 @@ export default function SearchBar({
     onReset,
     searchLabel = 'Cari',
     resetLabel = 'Reset',
+    resetClassName = '',
     disabled = false,
     className = '',
     inputClassName = '',
@@ -79,6 +80,7 @@ export default function SearchBar({
                     type="button"
                     variant="ghost"
                     size="sm"
+                    className={resetClassName}
                     onClick={handleReset}
                     disabled={disabled}
                 >
@@ -88,3 +90,4 @@ export default function SearchBar({
         </form>
     );
 }
+

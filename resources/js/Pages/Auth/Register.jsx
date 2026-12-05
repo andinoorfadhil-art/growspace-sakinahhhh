@@ -135,7 +135,7 @@ export default function Register() {
                 Sudah punya akun?{' '}
                 <Link
                     href="/login"
-                    className="font-semibold text-gold transition-colors hover:text-mocha"
+                    className="font-semibold text-mocha transition-colors hover:text-espresso"
                 >
                     Masuk di sini
                 </Link>
@@ -143,3 +143,4 @@ export default function Register() {
         </AuthLayout>
     );
 }
+

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'location',
     'speaker',
     'quota',
+    'biaya_pendaftaran',
     'summary',
     'description',
     'cover_image',
@@ -59,6 +60,7 @@ class Event extends Model
         return [
             'event_date' => 'date',
             'quota' => 'integer',
+            'biaya_pendaftaran' => 'integer',
         ];
     }
 }

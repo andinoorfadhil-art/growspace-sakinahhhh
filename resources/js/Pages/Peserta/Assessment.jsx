@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useForm, usePage } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import Badge from '../../Components/Atoms/Badge';
 import Button from '../../Components/Atoms/Button';
 import Icon from '../../Components/Atoms/Icon';
@@ -20,7 +20,6 @@ const ASSESSMENT_SCALE = [
 ];
 
 export default function Assessment({ dimensions = [], history = [] }) {
-    const { flash } = usePage().props;
     const form = useForm({ answers: {}, reflection_note: '' });
     const [result, setResult] = useState(null);
     const [error, setError] = useState('');
@@ -106,34 +105,24 @@ export default function Assessment({ dimensions = [], history = [] }) {
             activePath="/peserta/assessment"
         >
             <div className="space-y-8">
-                {flash?.status && (
-                    <div
-                        role="status"
-                        className="flex items-start gap-2 rounded-xl border border-[#B8CBB6] bg-[#E5ECE4] p-4 text-sm text-[#2F4A33]"
-                    >
-                        <Icon name="check-circle" className="mt-px h-4 w-4 shrink-0" />
-                        <span>{flash.status}</span>
-                    </div>
-                )}
-
                 <header className="space-y-3">
-                    <Badge variant="gold">Ruang Bertumbuh</Badge>
-                    <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+                    <Badge variant="gold" className="text-xs! lg:text-sm!">Ruang Bertumbuh</Badge>
+                    <h1 className="font-serif text-3xl font-semibold text-[#FAF0D7] drop-shadow-[0_2px_6px_rgba(18,10,6,0.85)] md:text-4xl lg:text-5xl">
                         Muhasabah Diri
                     </h1>
-                    <p className="max-w-3xl text-sm leading-relaxed text-mocha/85">
+                    <p className="max-w-3xl text-base leading-relaxed text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)] md:text-lg">
                         Luangkan waktu sejenak untuk melihat kembali keseharianmu. Pilih skor yang
                         paling menggambarkan keadaanmu saat ini; tidak ada jawaban yang benar atau
                         salah.
                     </p>
                 </header>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-taupe/25 bg-ivory-light px-5 py-4 text-[11px] text-mocha">
-                    <span className="font-semibold uppercase tracking-[0.12em] text-taupe">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-sand/60 bg-ivory-light growspace-glass-card px-5 py-4 text-[11px] text-mocha">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-taupe md:text-sm">
                         Skala penilaian
                     </span>
                     {ASSESSMENT_SCALE.map((item) => (
-                        <span key={item.value} className="inline-flex items-center gap-1.5">
+                        <span key={item.value} className="inline-flex items-center gap-1.5 text-sm md:text-base">
                             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold/15 font-semibold text-espresso">
                                 {item.value}
                             </span>
@@ -146,17 +135,17 @@ export default function Assessment({ dimensions = [], history = [] }) {
                     {presentedDimensions.map((dimension) => (
                         <section
                             key={dimension.key}
-                            className="rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8"
+                            className="rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8"
                         >
                             <div className="flex items-start gap-3 border-b border-sand/70 pb-5">
-                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-mocha">
                                     <Icon name={dimension.icon} className="h-5 w-5" />
                                 </span>
                                 <div>
-                                    <h2 className="font-serif text-2xl font-semibold text-espresso">
+                                    <h2 className="font-serif text-xl font-semibold text-espresso md:text-2xl">
                                         {dimension.name}
                                     </h2>
-                                    <p className="mt-1 text-sm text-mocha/80">
+                                    <p className="mt-1 text-sm text-mocha/80 md:text-base">
                                         {dimension.description}
                                     </p>
                                 </div>
@@ -169,8 +158,8 @@ export default function Assessment({ dimensions = [], history = [] }) {
 
                                     return (
                                         <div key={key} className="space-y-3">
-                                            <p className="text-sm leading-relaxed text-espresso">
-                                                <span className="mr-2 text-gold">
+                                            <p className="text-base leading-relaxed text-espresso md:text-lg">
+                                                <span className="mr-2 text-mocha">
                                                     {index + 1}.
                                                 </span>
                                                 {question}
@@ -195,11 +184,11 @@ export default function Assessment({ dimensions = [], history = [] }) {
                                                                 handleAnswer(questionId, option.value)
                                                             }
                                                             className={[
-                                                                'h-9 w-9 cursor-pointer rounded-full border text-xs font-medium transition-colors',
-                                                                'focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory',
+                                                                'h-9 w-9 cursor-pointer rounded-full border text-base font-medium transition-colors md:text-lg',
+                                                                'focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-light',
                                                                 active
-                                                                    ? 'border-espresso bg-espresso text-ivory'
-                                                                    : 'border-taupe/40 text-mocha hover:border-gold hover:bg-gold/10',
+                                                                    ? 'border-gold bg-gold text-espresso'
+                                                                    : 'border-sand/60 text-mocha hover:border-gold hover:bg-gold/10',
                                                             ].join(' ')}
                                                         >
                                                             {option.value}
@@ -231,7 +220,7 @@ export default function Assessment({ dimensions = [], history = [] }) {
                     {validationError && (
                         <div
                             role="alert"
-                            className="flex items-start gap-2 rounded-xl border border-[#D8B2AA] bg-[#F2E0DC] p-3 text-xs text-[#7A3229]"
+                            className="flex items-start gap-2 rounded-xl border border-sand/60 bg-ivory-light growspace-glass-card p-3 text-xs text-mocha"
                         >
                             <Icon name="alert-circle" className="mt-px h-4 w-4 shrink-0" />
                             <span>{validationError}</span>
@@ -284,13 +273,13 @@ export default function Assessment({ dimensions = [], history = [] }) {
                                 return (
                                     <div
                                         key={item.key ?? index}
-                                        className="rounded-2xl border border-taupe/20 bg-ivory-light p-5"
+                                        className="rounded-2xl border border-sand/40 bg-ivory-light growspace-glass-card p-5"
                                     >
                                         <div className="flex items-center justify-between gap-3">
                                             <h3 className="font-serif text-lg font-semibold text-espresso">
                                                 {item.name}
                                             </h3>
-                                            <span className="text-xs font-medium text-gold">
+                                            <span className="text-xs font-medium text-mocha">
                                                 {item.score}/{maxScore}
                                             </span>
                                         </div>
@@ -315,7 +304,7 @@ export default function Assessment({ dimensions = [], history = [] }) {
                             })}
                         </div>
 
-                        <div className="rounded-2xl border border-gold/30 bg-ivory/80 p-5">
+                        <div className="rounded-2xl border border-gold/30 bg-ivory-light growspace-glass-card p-5">
                             <h3 className="font-serif text-xl text-espresso">
                                 Rekomendasi refleksi
                             </h3>
@@ -325,7 +314,7 @@ export default function Assessment({ dimensions = [], history = [] }) {
                                         <li key={item.key ?? index} className="flex items-start gap-2">
                                             <Icon
                                                 name="sparkles"
-                                                className="mt-0.5 h-4 w-4 shrink-0 text-gold"
+                                                className="mt-0.5 h-4 w-4 shrink-0 text-mocha"
                                             />
                                             <span>
                                                 <strong className="font-medium text-espresso">
@@ -364,8 +353,8 @@ export default function Assessment({ dimensions = [], history = [] }) {
                         </p>
                     </div>
 
-                    <div className="overflow-hidden rounded-2xl border border-taupe/25 bg-ivory-light shadow-card">
-                        <div className="hidden grid-cols-[1.3fr_0.7fr_0.7fr_1.5fr] gap-4 border-b border-taupe/25 bg-sand/30 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-mocha sm:grid">
+                    <div className="overflow-hidden rounded-2xl border border-sand/60 bg-ivory-light growspace-glass-card shadow-card">
+                        <div className="hidden grid-cols-[1.3fr_0.7fr_0.7fr_1.5fr] gap-4 border-b border-sand/60 bg-sand/30 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-mocha sm:grid">
                             <span>Periode</span>
                             <span>Total skor</span>
                             <span>Indeks</span>
@@ -381,9 +370,13 @@ export default function Assessment({ dimensions = [], history = [] }) {
                                     <p className="font-medium text-espresso">{item.month}</p>
                                     <p className="mt-0.5 text-taupe">{item.date}</p>
                                 </div>
-                                <p className="text-mocha">{item.total}/{MAX_TOTAL}</p>
+                                <p className="font-serif text-sm text-mocha">
+                                    {item.total}/{MAX_TOTAL}
+                                </p>
                                 <div>
-                                    <Badge variant="gold">{item.index}%</Badge>
+                                    <Badge variant="gold">
+                                        <span className="font-serif">{item.index}%</span>
+                                    </Badge>
                                 </div>
                                 <p className="leading-relaxed text-mocha/85">
                                     {item.note || '—'}
@@ -402,3 +395,4 @@ export default function Assessment({ dimensions = [], history = [] }) {
         </PesertaLayout>
     );
 }
+

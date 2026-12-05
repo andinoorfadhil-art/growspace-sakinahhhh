@@ -1,220 +1,282 @@
-import { Link, usePage } from '@inertiajs/react';
-import Avatar from '../../Components/Atoms/Avatar';
+import { Link, router, usePage } from '@inertiajs/react';
+import { useMemo } from 'react';
 import Badge from '../../Components/Atoms/Badge';
-import Button from '../../Components/Atoms/Button';
 import Icon from '../../Components/Atoms/Icon';
-import StatsGrid from '../../Components/Organisms/StatsGrid';
-import { presentRegistration } from '../../Data/presenters';
+import HorizontalCarouselSection from '../../Components/HorizontalCarouselSection';
+import GalleryShowcaseCarousel from '../../Components/Organisms/GalleryShowcaseCarousel';
+import { formatDate, presentGallery } from '../../Data/presenters';
+import { DEFAULT_HERO_CAPTION, heroImageUrl } from '../../Data/heroImage';
 import AdminLayout from '../../Layouts/AdminLayout';
 
-const REGISTRATION_VARIANTS = {
-    Terdaftar: 'success',
-    Hadir: 'gold',
-    Dibatalkan: 'danger',
+const EVENT_STATUS_LABELS = {
+    upcoming: 'Terjadwal',
+    completed: 'Selesai',
+    draft: 'Draf',
 };
 
-export default function Dashboard({
-    stats = [],
-    recentRegistrations = [],
-    communitySummary = { dimensions: [] },
-}) {
-    const flash = usePage().props.flash;
-    const registrations = recentRegistrations.map((registration) =>
-        presentRegistration(registration),
+const EVENT_STATUS_VARIANTS = {
+    upcoming: 'success',
+    completed: 'gold',
+    draft: 'warning',
+};
+
+const CARD_CLASSES =
+    'group flex h-[280px] w-[315px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[#D5C2AA] bg-[#FAF7F2] p-5 transition-all hover:border-[#C8A86B] hover:shadow-md sm:h-[290px] sm:w-[335px] sm:p-6 lg:w-[345px]';
+
+const CARD_FOOTER_CLASSES =
+    'mt-auto flex items-center justify-between border-t border-[#D5C2AA]/60 pt-3';
+
+const DETAIL_LINK_CLASSES =
+    'inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#604536] transition-colors group-hover:text-[#21130C]';
+
+const eventHref = (event) =>
+    event?.id ? `/admin/events/${event.id}` : '/admin/events';
+
+const articleHref = (article) =>
+    article?.id ? `/admin/articles/${article.id}` : '/admin/articles';
+
+const galleryHref = (gallery) =>
+    gallery?.id ? `/galeri#gallery-${gallery.id}` : '/galeri';
+
+function EmptyState({ children, minHeightClass = 'min-h-[290px]' }) {
+    return (
+        <div className={`flex h-full ${minHeightClass} items-center justify-center rounded-2xl border border-dashed border-[#D5C2AA] bg-ivory-light/60 px-6 py-10 text-center text-sm text-mocha`}>
+            {children}
+        </div>
     );
-    const dimensions = communitySummary.dimensions ?? [];
+}
+
+export default function Dashboard({
+    latestEvents = [],
+    latestArticles = [],
+    latestGalleries = [],
+}) {
+    const page = usePage();
+    const userName = page.props.auth?.user?.name ?? 'Panitia';
+    const settings = page.props.settings ?? {};
+    const heroImage = heroImageUrl(settings.hero_image, settings.hero_image_version);
+    const heroCaption = settings.hero_image_caption || DEFAULT_HERO_CAPTION;
+
+    const galleryItems = useMemo(
+        () =>
+            latestGalleries.map((gallery) =>
+                presentGallery({
+                    ...gallery,
+                    badge: gallery.is_published ? 'Tayang' : 'Tersembunyi',
+                }),
+            ),
+        [latestGalleries],
+    );
 
     return (
         <AdminLayout
-            title="Dashboard Admin"
+            title="Beranda Panitia | GrowSpace"
             activePath="/admin/dashboard"
+            fluid
+            className="bg-[#1E1610]"
         >
-            <div className="space-y-8">
-                <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div className="space-y-3">
-                        <Badge variant="gold">Panel Admin</Badge>
-                        <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
-                            Ringkasan komunitas hari ini.
-                        </h1>
-                        <p className="text-sm text-mocha/85">
-                            Pantau anggota, kegiatan, dan pertumbuhan komunitas Muslimah Sakinah
-                            Jambi dari satu tempat.
-                        </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                        <Button href="/admin/events" variant="gold" size="sm">
-                            <Icon name="plus" className="h-3.5 w-3.5" />
-                            Tambah kegiatan
-                        </Button>
-                        <Button href="/admin/articles" variant="outline" size="sm">
-                            <Icon name="pencil" className="h-3.5 w-3.5" />
-                            Tulis artikel
-                        </Button>
-                    </div>
-                </header>
-
-                {flash?.status && (
-                    <div
-                        role="status"
-                        className="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
-                    >
-                        {flash.status}
-                    </div>
-                )}
-
-                <StatsGrid
-                    stats={stats}
-                    title="Ringkasan komunitas"
-                    subtitle="Angka agregat langsung dari data komunitas."
+            {/* Section 1 — Hero */}
+            <section className="relative isolate flex min-h-screen w-full flex-col justify-center bg-[url('/images/bubbbb.jpeg')] bg-cover bg-center bg-no-repeat py-20">
+                <div
+                    className="pointer-events-none absolute inset-0 bg-[#1E1610]/55"
+                    aria-hidden="true"
                 />
-
-                <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-                    <section className="rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <h2 className="font-serif text-2xl font-semibold text-espresso">
-                                    Pendaftaran terbaru
-                                </h2>
-                                <p className="mt-1 text-sm text-mocha/80">
-                                    Lima pendaftaran kegiatan terakhir.
-                                </p>
-                            </div>
-                            <Link
-                                href="/admin/events"
-                                className="inline-flex items-center gap-1 text-xs font-medium text-gold hover:text-mocha"
-                            >
-                                Lihat semua
-                                <Icon name="arrow-right" className="h-3.5 w-3.5" />
-                            </Link>
-                        </div>
-
-                        <div className="mt-6 space-y-3">
-                            {registrations.length === 0 ? (
-                                <p className="rounded-2xl border border-dashed border-taupe/40 p-6 text-center text-sm text-taupe">
-                                    Belum ada pendaftaran kegiatan terbaru.
-                                </p>
-                            ) : (
-                                registrations.map((registration) => (
-                                    <div
-                                        key={registration.id}
-                                        className="flex items-center justify-between gap-4 rounded-2xl border border-sand/70 bg-ivory px-4 py-3"
-                                    >
-                                        <div className="flex min-w-0 items-center gap-3">
-                                            <Avatar
-                                                name={registration.member?.name ?? 'Anggota'}
-                                                size="sm"
-                                            />
-                                            <div className="min-w-0">
-                                                <p className="truncate text-sm font-medium text-espresso">
-                                                    {registration.member?.name ?? 'Anggota'}
-                                                </p>
-                                                <p className="truncate text-xs text-taupe">
-                                                    {registration.eventTitle}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex shrink-0 flex-col items-end gap-1">
-                                            <Badge
-                                                variant={
-                                                    REGISTRATION_VARIANTS[registration.status] ??
-                                                    'sand'
-                                                }
-                                            >
-                                                {registration.status}
-                                            </Badge>
-                                            <span className="text-[10px] text-taupe">
-                                                {registration.registeredAt}
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                    </section>
-
-                    <section className="rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8">
-                        <div className="space-y-1">
-                            <h2 className="font-serif text-2xl font-semibold text-espresso">
-                                Progres komunitas
-                            </h2>
-                            <p className="text-sm text-mocha/80">
-                                Rata-rata skor muhasabah per dimensi, {communitySummary.period}.
+                <div className="relative z-10 mx-auto w-full max-w-6xl px-6">
+                    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                        <div className="space-y-4 drop-shadow-[0_2px_14px_rgba(12,6,3,0.85)] lg:col-span-7">
+                            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#F2D492] sm:text-xs">
+                                ✦ BERANDA PANITIA • GROWSPACE SAKINAH JAMBI
+                            </p>
+                            <h1 className="font-display text-3xl font-semibold leading-tight text-[#FFFBF4] sm:text-4xl lg:text-[42px]">
+                                Assalamu'alaikum,{' '}
+                                <em className="italic text-[#F2D492]">{userName}</em>.
+                            </h1>
+                            <p className="font-sans text-sm leading-relaxed text-[#F5EDE0]/95 sm:text-[15px]">
+                                GrowSpace Sakinah Jambi adalah wadah bertumbuh bagi muslimah dan keluarga
+                                melalui kajian ilmu yang menenangkan, dokumentasi kebersamaan, dan literasi
+                                yang memberi ruang untuk saling belajar. Dari sini, Panitia dapat menjaga
+                                ritme kegiatan, merawat cerita komunitas, dan memastikan setiap momen
+                                tetap tersampaikan dengan indah.
                             </p>
                         </div>
 
-                        <div className="mt-6 space-y-5">
-                            {dimensions.length === 0 ? (
-                                <p className="rounded-2xl border border-dashed border-taupe/40 p-6 text-center text-sm text-taupe">
-                                    Belum ada asesmen komunitas pada periode ini.
-                                </p>
-                            ) : (
-                                dimensions.map((dimension) => {
-                                    const percentage = (dimension.average / 15) * 100;
-
-                                    return (
-                                        <div key={dimension.key} className="space-y-2">
-                                            <div className="flex items-center justify-between gap-3 text-xs">
-                                                <span className="font-medium text-espresso">
-                                                    {dimension.name}
-                                                </span>
-                                                <span className="text-gold">
-                                                    {dimension.average}/15
-                                                </span>
-                                            </div>
-                                            <div className="h-2 w-full overflow-hidden rounded-full bg-sand/50">
-                                                <div
-                                                    className="h-full rounded-full bg-gold"
-                                                    style={{ width: `${percentage}%` }}
-                                                />
-                                            </div>
-                                        </div>
-                                    );
-                                })
-                            )}
-                        </div>
-
-                        <Link
-                            href="/admin/assessments"
-                            className="mt-7 inline-flex items-center gap-2 text-xs font-medium text-gold hover:text-mocha"
-                        >
-                            Lihat rekap lengkap
-                            <Icon name="arrow-right" className="h-3.5 w-3.5" />
-                        </Link>
-                    </section>
+                        <figure className="lg:col-span-5">
+                            <div className="overflow-hidden rounded-2xl border border-[#D4AF37]/30">
+                                <img
+                                    src={heroImage}
+                                    alt="Foto hero Beranda"
+                                    className="aspect-[4/3] w-full object-cover"
+                                    loading="lazy"
+                                />
+                            </div>
+                            <figcaption className="mt-2 text-xs text-[#E5D3B3]/75">
+                                {heroCaption}
+                            </figcaption>
+                        </figure>
+                    </div>
                 </div>
+            </section>
 
-                <section className="grid gap-4 sm:grid-cols-2">
-                    <Button
-                        href="/admin/events"
-                        variant="secondary"
-                        className="h-auto flex-col items-start gap-2 rounded-2xl px-6 py-6 text-left"
+            {/* Section 2 — Kegiatan */}
+            <section
+                className="relative isolate flex min-h-screen w-full flex-col justify-center bg-cover bg-center bg-no-repeat py-20"
+                style={{ backgroundImage: "url('/images/angsa.jpg')" }}
+            >
+                <div className="relative z-10 mx-auto w-full max-w-6xl px-6">
+                    <HorizontalCarouselSection
+                        id="section-kegiatan"
+                        eyebrow="01 / Kegiatan"
+                        title="Kegiatan & Kajian"
+                        subtitle="Geser untuk menjelajahi kegiatan terbaru dari agenda komunitas."
                     >
-                        <Icon name="calendar" className="h-5 w-5 text-gold" />
-                        <span className="font-serif text-xl text-espresso">
-                            Kelola kegiatan &amp; kuota
-                        </span>
-                        <span className="text-xs font-normal text-mocha/80">
-                            Tambah kajian, ubah jadwal, dan lihat pendaftar.
-                        </span>
-                    </Button>
+                        {latestEvents.length === 0 ? (
+                            <EmptyState>Belum ada kegiatan yang tercatat.</EmptyState>
+                        ) : (
+                            latestEvents.map((event) => (
+                                <article key={event.id} className={CARD_CLASSES}>
+                                    <div className="space-y-3">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Badge variant="sand">{event.category ?? 'Kajian'}</Badge>
+                                            <Badge
+                                                variant={
+                                                    EVENT_STATUS_VARIANTS[event.status] ?? 'warning'
+                                                }
+                                            >
+                                                {EVENT_STATUS_LABELS[event.status] ?? event.status ?? 'Draf'}
+                                            </Badge>
+                                        </div>
 
-                    <Button
-                        href="/admin/articles"
-                        variant="secondary"
-                        className="h-auto flex-col items-start gap-2 rounded-2xl px-6 py-6 text-left"
+                                        <h3 className="line-clamp-2 font-serif text-xl font-semibold leading-snug text-espresso">
+                                            {event.title}
+                                        </h3>
+
+                                        <div className="flex items-center gap-1.5 text-xs text-mocha">
+                                            <Icon
+                                                name="map-pin"
+                                                className="h-3.5 w-3.5 shrink-0 text-[#9A7637]"
+                                            />
+                                            <span className="line-clamp-1">
+                                                {event.location ?? 'Jambi'}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className={CARD_FOOTER_CLASSES}>
+                                        <span className="inline-flex items-center gap-1.5 text-xs text-taupe">
+                                            <Icon
+                                                name="calendar"
+                                                className="h-3.5 w-3.5 shrink-0 text-[#9A7637]"
+                                            />
+                                            {formatDate(event.event_date)}
+                                        </span>
+                                        <Link href={eventHref(event)} className={DETAIL_LINK_CLASSES}>
+                                            Detail
+                                            <Icon name="arrow-right" className="h-3.5 w-3.5" />
+                                        </Link>
+                                    </div>
+                                </article>
+                            ))
+                        )}
+                    </HorizontalCarouselSection>
+                </div>
+            </section>
+
+            {/* Section 3 — Pustaka */}
+            <section
+                className="relative isolate flex min-h-screen w-full flex-col justify-center bg-cover bg-center bg-no-repeat py-20"
+                style={{ backgroundImage: "url('/images/bunga.jpeg')" }}
+            >
+                <div className="relative z-10 mx-auto w-full max-w-6xl px-6">
+                    <HorizontalCarouselSection
+                        id="section-pustaka"
+                        eyebrow="02 / Pustaka"
+                        title="Pustaka & Cerita Ilmu"
+                        subtitle="Geser untuk membaca cuplikan tulisan terbaru komunitas."
                     >
-                        <Icon name="book-open" className="h-5 w-5 text-gold" />
-                        <span className="font-serif text-xl text-espresso">
-                            Kelola artikel pembinaan
-                        </span>
-                        <span className="text-xs font-normal text-mocha/80">
-                            Tulis, sunting, dan atur status publikasi.
-                        </span>
-                    </Button>
-                </section>
-            </div>
+                        {latestArticles.length === 0 ? (
+                            <EmptyState>Belum ada artikel yang ditulis.</EmptyState>
+                        ) : (
+                            latestArticles.map((article) => (
+                                <article key={article.id} className={CARD_CLASSES}>
+                                    <div className="space-y-3">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Badge variant="sand">{article.category ?? 'Literasi'}</Badge>
+                                            <Badge
+                                                variant={
+                                                    article.status === 'published' ? 'success' : 'warning'
+                                                }
+                                            >
+                                                {article.status === 'published' ? 'Terbit' : 'Draft'}
+                                            </Badge>
+                                        </div>
+
+                                        <h3 className="line-clamp-2 font-serif text-xl font-semibold leading-snug text-espresso">
+                                            {article.title}
+                                        </h3>
+                                        <p className="line-clamp-3 text-[15px] leading-relaxed text-mocha">
+                                            {article.summary ?? 'Belum ada cuplikan artikel.'}
+                                        </p>
+                                    </div>
+
+                                    <div className={CARD_FOOTER_CLASSES}>
+                                        <span className="inline-flex items-center gap-1.5 text-xs text-taupe">
+                                            <Icon
+                                                name="file-text"
+                                                className="h-3.5 w-3.5 shrink-0 text-[#9A7637]"
+                                            />
+                                            {formatDate(article.published_at ?? article.created_at)}
+                                        </span>
+                                        <Link
+                                            href={articleHref(article)}
+                                            className={DETAIL_LINK_CLASSES}
+                                        >
+                                            Detail
+                                            <Icon name="arrow-right" className="h-3.5 w-3.5" />
+                                        </Link>
+                                    </div>
+                                </article>
+                            ))
+                        )}
+                    </HorizontalCarouselSection>
+                </div>
+            </section>
+
+            {/* Section 4 — Galeri */}
+            <section
+                id="section-galeri"
+                className="flex min-h-screen h-auto w-full scroll-mt-24 flex-col justify-center bg-[#EDE0CC] py-16 lg:py-20"
+            >
+                <div className="mx-auto w-full max-w-6xl px-6">
+                    <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                        <div className="max-w-2xl space-y-2">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8A6A32]">
+                                03 / Galeri
+                            </p>
+                            <h2 className="font-serif text-3xl font-semibold text-[#38271F] sm:text-4xl">
+                                Galeri Dokumentasi
+                            </h2>
+                            <p className="text-sm leading-relaxed text-[#604536]">
+                                Geser untuk melihat potret kebersamaan komunitas.
+                            </p>
+                        </div>
+                    </header>
+
+                    <GalleryShowcaseCarousel
+                        items={galleryItems}
+                        collectionId={null}
+                        ariaLabel="Galeri dokumentasi komunitas"
+                        onItemSelect={(item) => router.visit(galleryHref(item.raw ?? item))}
+                        emptyState={
+                            <div className="rounded-[24px] border border-dashed border-[#D5C2AA] bg-[#FAF7F2]/92 p-12 text-center">
+                                <Icon name="eye" className="mx-auto h-8 w-8 text-[#A18A79]" />
+                                <p className="mt-3 font-display text-xl font-semibold text-[#38271F]">
+                                    Belum ada foto dokumentasi yang diunggah.
+                                </p>
+                            </div>
+                        }
+                    />
+                </div>
+            </section>
         </AdminLayout>
     );
 }

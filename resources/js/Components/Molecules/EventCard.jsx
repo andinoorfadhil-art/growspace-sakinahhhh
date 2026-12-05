@@ -2,13 +2,14 @@ import { Link } from '@inertiajs/react';
 import Badge from '../Atoms/Badge';
 import Icon from '../Atoms/Icon';
 import CoverPlaceholder from './CoverPlaceholder';
+import { formatRupiah } from '../../Data/presenters';
 
 const DETAIL_LINK_CLASSES = [
     'inline-flex items-center justify-center gap-2 rounded-full',
-    'border border-espresso/30 px-4 py-2 text-xs font-medium tracking-wide',
-    'text-espresso transition-all duration-300 hover:border-espresso hover:bg-espresso/5',
+    'border border-sand/40 px-4 py-2 text-xs font-medium tracking-wide',
+    'text-espresso transition-all duration-300 hover:border-gold hover:bg-sand/30',
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70',
-    'focus-visible:ring-offset-2 focus-visible:ring-offset-ivory',
+    'focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-light',
 ].join(' ');
 
 function getQuotaBadge(remaining) {
@@ -58,10 +59,10 @@ export default function EventCard({
 
     return (
         <article
-            className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-taupe/25 bg-ivory-light shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-editorial ${className}`.trim()}
+            className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-sand/60 bg-ivory-light growspace-glass-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-editorial ${className}`.trim()}
             {...props}
         >
-            <div className="h-60 w-full overflow-hidden border-b border-taupe/20 bg-sand/30">
+            <div className="h-60 w-full overflow-hidden border-b border-sand/40 bg-sand/30">
                 {resolvedImage ? (
                     <img
                         src={resolvedImage}
@@ -77,6 +78,9 @@ export default function EventCard({
                 <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={badgeVariant}>{resolvedCategory}</Badge>
                     {quota && <Badge variant={quota.variant}>{quota.label}</Badge>}
+                    <Badge variant={(data.biayaPendaftaran ?? data.biaya_pendaftaran ?? 0) > 0 ? 'gold' : 'success'}>
+                        Biaya Pendaftaran: {data.biayaLabel ?? formatRupiah(data.biayaPendaftaran ?? data.biaya_pendaftaran ?? 0)}
+                    </Badge>
                 </div>
 
                 <div className="space-y-2">
@@ -91,13 +95,13 @@ export default function EventCard({
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-mocha">
                     {resolvedDate && (
                         <span className="inline-flex items-center gap-1.5">
-                            <Icon name="calendar" className="h-4 w-4 text-gold" />
+                            <Icon name="calendar" className="h-4 w-4 text-taupe" />
                             {resolvedDate}
                         </span>
                     )}
                     {resolvedLocation && (
                         <span className="inline-flex items-center gap-1.5">
-                            <Icon name="map-pin" className="h-4 w-4 text-gold" />
+                            <Icon name="map-pin" className="h-4 w-4 text-taupe" />
                             {resolvedLocation}
                         </span>
                     )}
@@ -119,3 +123,4 @@ export default function EventCard({
         </article>
     );
 }
+

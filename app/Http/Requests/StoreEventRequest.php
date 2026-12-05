@@ -26,6 +26,7 @@ class StoreEventRequest extends FormRequest
             'location' => ['required', 'string', 'max:255'],
             'speaker' => ['nullable', 'string', 'max:255'],
             'quota' => ['required', 'integer', 'min:1', 'max:10000'],
+            'biaya_pendaftaran' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000000'],
             'summary' => ['required', 'string', 'min:3'],
             'description' => ['required', 'string', 'min:3'],
             'status' => ['required', Rule::in(['upcoming', 'completed', 'draft'])],

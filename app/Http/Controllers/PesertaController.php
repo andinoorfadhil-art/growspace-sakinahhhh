@@ -4,19 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveJournalRequest;
 use App\Http\Requests\StoreAssessmentRequest;
+use App\Http\Requests\StoreBookRentalRequest;
+use App\Http\Requests\StoreEventRegistrationRequest;
+use App\Http\Requests\SubmitEventPaymentRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Models\Article;
 use App\Models\Assessment;
 use App\Models\AssessmentAnswer;
 use App\Models\AssessmentDimension;
 use App\Models\AssessmentQuestion;
+use App\Models\BookRental;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Models\Gallery;
 use App\Models\Journal;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -43,12 +49,36 @@ class PesertaController extends Controller
 
         $journalCount = $user->journals()->count();
 
+        $latestEvents = Event::query()
+            ->whereIn('status', ['upcoming', 'completed'])
+            ->orderByDesc('event_date')
+            ->limit(12)
+            ->get(['id', 'title', 'slug', 'category', 'event_date', 'location', 'status', 'biaya_pendaftaran']);
+
+        $latestArticles = Article::query()
+            ->where('status', 'published')
+            ->latest('published_at')
+            ->limit(12)
+            ->get(['id', 'title', 'slug', 'category', 'summary', 'cover_image', 'harga_sewa', 'durasi_sewa', 'published_at', 'created_at']);
+
+        $latestGalleries = Gallery::query()
+            ->where('is_published', true)
+            ->latest()
+            ->limit(12)
+            ->get(['id', 'title', 'category', 'image_path', 'event_date', 'location', 'is_published']);
+
+        $communitySettings = Setting::current();
+
         $upcomingRegistration = $registrations->first(
             fn (EventRegistration $registration): bool => $registration->event?->status === 'upcoming'
                 && $registration->event->event_date->greaterThanOrEqualTo(today()),
         );
 
         return Inertia::render('Peserta/Dashboard', [
+            'latestEvents' => $latestEvents,
+            'latestArticles' => $latestArticles,
+            'latestGalleries' => $latestGalleries,
+            'communitySettings' => $communitySettings,
             'registrations' => $registrations,
             'latestAssessment' => $latestAssessment,
             'dimensions' => $dimensions,
@@ -110,7 +140,7 @@ class PesertaController extends Controller
         ]);
     }
 
-    public function register(Event $event, Request $request): RedirectResponse
+    public function register(StoreEventRegistrationRequest $request, Event $event): RedirectResponse
     {
         $user = $this->currentUser();
 
@@ -120,7 +150,11 @@ class PesertaController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($event, $user): void {
+        $validated = $request->validated();
+        $metodePembayaran = $validated['metode_pembayaran'] ?? EventRegistration::METODE_TUNAI;
+        $proofPath = $request->file('bukti_pembayaran')?->store('event-registrations', 'public');
+
+        DB::transaction(function () use ($event, $user, $metodePembayaran, $proofPath): void {
             $lockedEvent = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
 
             $existing = EventRegistration::query()
@@ -146,10 +180,33 @@ class PesertaController extends Controller
                 ]);
             }
 
+            $nominalBayar = (int) $lockedEvent->biaya_pendaftaran;
+            $statusPembayaran = EventRegistration::PAYMENT_BELUM_BAYAR;
+            $tanggalBayar = null;
+
+            if ($nominalBayar === 0) {
+                $statusPembayaran = EventRegistration::PAYMENT_LUNAS;
+                $tanggalBayar = now();
+            } elseif ($proofPath !== null) {
+                $statusPembayaran = EventRegistration::PAYMENT_MENUNGGU_VERIFIKASI;
+            }
+
+            $paymentData = [
+                'nominal_bayar' => $nominalBayar,
+                'metode_pembayaran' => $metodePembayaran,
+                'bukti_pembayaran' => $proofPath,
+                'status_pembayaran' => $statusPembayaran,
+                'tanggal_bayar' => $tanggalBayar,
+            ];
+
             if ($existing) {
-                $existing->update(['status' => 'registered']);
+                $existing->update([
+                    'status' => 'registered',
+                    ...$paymentData,
+                ]);
             } else {
                 EventRegistration::create([
+                    ...$paymentData,
                     'user_id' => $user->id,
                     'event_id' => $lockedEvent->id,
                     'status' => 'registered',
@@ -158,6 +215,38 @@ class PesertaController extends Controller
         });
 
         return back()->with('status', "Pendaftaran {$event->title} berhasil. Sampai bertemu di kajian!");
+    }
+
+    public function submitEventPayment(SubmitEventPaymentRequest $request, Event $event): RedirectResponse
+    {
+        $registration = EventRegistration::query()
+            ->where('user_id', $this->currentUser()->id)
+            ->where('event_id', $event->id)
+            ->where('status', '!=', 'cancelled')
+            ->firstOrFail();
+
+        if ($registration->status_pembayaran === EventRegistration::PAYMENT_LUNAS) {
+            throw ValidationException::withMessages([
+                'bukti_pembayaran' => 'Pembayaran sudah lunas, tidak perlu unggah ulang bukti.',
+            ]);
+        }
+
+        $validated = $request->validated();
+        $proofPath = $request->file('bukti_pembayaran')->store('event-registrations', 'public');
+
+        $data = [
+            'bukti_pembayaran' => $proofPath,
+            'status_pembayaran' => EventRegistration::PAYMENT_MENUNGGU_VERIFIKASI,
+            'tanggal_bayar' => null,
+        ];
+
+        if (! empty($validated['metode_pembayaran'])) {
+            $data['metode_pembayaran'] = $validated['metode_pembayaran'];
+        }
+
+        $registration->update($data);
+
+        return back()->with('status', 'Bukti pembayaran berhasil dikirim. Tunggu verifikasi admin.');
     }
 
     public function cancelRegistration(Event $event): RedirectResponse
@@ -176,6 +265,61 @@ class PesertaController extends Controller
         $registration->update(['status' => 'cancelled']);
 
         return back()->with('status', "Pendaftaran {$event->title} dibatalkan. Kuota dikembalikan.");
+    }
+
+    public function rentBook(StoreBookRentalRequest $request, Article $article): RedirectResponse
+    {
+        if ($article->status !== 'published') {
+            abort(404, 'Buku tidak ditemukan.');
+        }
+
+        $user = $this->currentUser();
+
+        $activeRental = BookRental::query()
+            ->where('user_id', $user->id)
+            ->where('article_id', $article->id)
+            ->whereIn('status', [
+                BookRental::STATUS_MENUNGGU,
+                BookRental::STATUS_SEDANG_DISEWA,
+            ])
+            ->exists();
+
+        if ($activeRental) {
+            throw ValidationException::withMessages([
+                'rental' => 'Kamu masih memiliki sewa aktif untuk buku ini.',
+            ]);
+        }
+
+        $validated = $request->validated();
+        $durasiHari = max(1, (int) $article->durasi_sewa);
+        $metodePembayaran = $validated['metode_pembayaran'];
+        $hargaSewa = (int) $article->harga_sewa;
+        $statusPembayaran = BookRental::PAYMENT_BELUM_BAYAR;
+        $tanggalBayar = null;
+
+        if ($hargaSewa === 0) {
+            $statusPembayaran = BookRental::PAYMENT_LUNAS;
+            $tanggalBayar = today()->toDateString();
+        } elseif ($metodePembayaran === 'Transfer Bank / QRIS') {
+            $statusPembayaran = BookRental::PAYMENT_MENUNGGU_VERIFIKASI;
+        }
+
+        BookRental::create([
+            'user_id' => $user->id,
+            'article_id' => $article->id,
+            'harga_sewa' => $hargaSewa,
+            'durasi_sewa' => $article->durasi_sewa,
+            'tanggal_sewa' => today()->toDateString(),
+            'tanggal_kembali' => today()->addDays($durasiHari)->toDateString(),
+            'catatan' => $validated['catatan'] ?? null,
+            'status' => BookRental::STATUS_MENUNGGU,
+            'metode_pembayaran' => $metodePembayaran,
+            'bukti_pembayaran' => $request->file('bukti_pembayaran')?->store('book-rentals', 'public'),
+            'status_pembayaran' => $statusPembayaran,
+            'tanggal_bayar' => $tanggalBayar,
+        ]);
+
+        return back()->with('status', "Pengajuan sewa buku {$article->title} berhasil dikirim. Tunggu konfirmasi admin komunitas.");
     }
 
     public function assessment(): Response
@@ -273,7 +417,7 @@ class PesertaController extends Controller
                 'registered_events' => $user->eventRegistrations()
                     ->where('status', '!=', 'cancelled')
                     ->count(),
-                'saved_articles' => $user->articles()->count(),
+                'book_rentals' => $user->bookRentals()->count(),
                 'journals' => $user->journals()->count(),
             ],
         ]);

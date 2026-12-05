@@ -7,6 +7,7 @@ export default function Dropdown({
     items = [],
     align = 'left',
     ariaLabel = 'Menu dropdown',
+    activeHref = null,
     className = '',
     triggerClassName = '',
     menuClassName = '',
@@ -47,14 +48,21 @@ export default function Dropdown({
     const itemClassName = (item) =>
         [
             'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm',
-            'transition-colors duration-200',
+            activeHref !== null
+                ? 'relative transition-all duration-200 active:scale-[0.97]'
+                : 'transition-colors duration-200',
             item.variant === 'danger'
-                ? 'text-[#7A3229] hover:bg-[#F2E0DC]'
-                : 'text-espresso hover:bg-sand/40',
+                ? 'text-[#F2A69B] hover:bg-[#F2A69B]/15'
+                : 'text-[#FAF7F2] hover:bg-[#C8A86B]/15',
+            activeHref !== null && item.href === activeHref
+                ? 'font-semibold text-[#FAF7F2] bg-[#C8A86B]/15'
+                : '',
             item.disabled
                 ? 'pointer-events-none cursor-not-allowed opacity-50'
                 : 'cursor-pointer',
-        ].join(' ');
+        ]
+            .filter(Boolean)
+            .join(' ');
 
     return (
         <div
@@ -70,10 +78,10 @@ export default function Dropdown({
                 aria-label={ariaLabel}
                 className={[
                     'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full',
-                    'border border-espresso/30 bg-ivory-light px-4 py-2 text-xs font-medium',
-                    'tracking-wide text-espresso transition-colors duration-200 hover:bg-sand/40',
-                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70',
-                    'focus-visible:ring-offset-2 focus-visible:ring-offset-ivory',
+                    'border border-[#C8A86B]/40 bg-[#321F15]/85 px-4 py-2 text-xs font-medium',
+                    'tracking-wide text-[#FAF7F2] shadow-inner transition-colors duration-200 hover:bg-[#3E271B]',
+                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A86B]/70',
+                    'focus-visible:ring-offset-2 focus-visible:ring-offset-[#21130C]',
                     triggerClassName,
                 ].join(' ')}
             >
@@ -89,8 +97,8 @@ export default function Dropdown({
                     role="menu"
                     aria-label={ariaLabel}
                     className={[
-                        'absolute z-20 mt-2 min-w-48 rounded-xl border border-taupe/25',
-                        'bg-ivory-light p-1.5 shadow-editorial',
+                        'absolute z-20 mt-2 min-w-48 rounded-xl border border-[#C8A86B]/40',
+                        'bg-[#28170F]/95 p-1.5 text-[#FAF7F2] shadow-2xl backdrop-blur-xl',
                         align === 'right' ? 'right-0' : 'left-0',
                         menuClassName,
                     ].join(' ')}
@@ -104,7 +112,7 @@ export default function Dropdown({
                                     <div
                                         key={key}
                                         role="separator"
-                                        className="my-1.5 h-px bg-sand/70"
+                                        className="my-1.5 h-px bg-[#C8A86B]/25"
                                     />
                                 );
                             }
@@ -117,12 +125,18 @@ export default function Dropdown({
                                             className={[
                                                 'h-4 w-4 shrink-0',
                                                 item.variant === 'danger'
-                                                    ? 'text-[#7A3229]'
-                                                    : 'text-taupe',
+                                                    ? 'text-[#F2A69B]'
+                                                    : 'text-[#D8B46C]',
                                             ].join(' ')}
                                         />
                                     )}
                                     <span>{item.label}</span>
+                                    {activeHref !== null && item.href === activeHref && (
+                                        <span
+                                            aria-hidden="true"
+                                            className="absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-gradient-to-r from-[#C8A86B] via-[#F2D694] to-[#C8A86B] shadow-[0_0_8px_rgba(230,199,134,0.65)]"
+                                        />
+                                    )}
                                 </>
                             );
 

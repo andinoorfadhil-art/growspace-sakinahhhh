@@ -1,18 +1,18 @@
 import Icon from '../Atoms/Icon';
 
 const ACCENTS = {
-    espresso: 'bg-espresso/10 text-espresso',
-    mocha: 'bg-mocha/10 text-mocha',
-    taupe: 'bg-taupe/20 text-taupe',
-    sand: 'bg-sand/50 text-espresso',
-    ivory: 'bg-ivory text-mocha',
-    'ivory-light': 'bg-ivory-light text-mocha border border-sand',
-    gold: 'bg-gold/15 text-gold',
+    espresso: 'bg-espresso text-ivory',
+    mocha: 'bg-mocha text-ivory',
+    taupe: 'bg-taupe/25 text-espresso',
+    sand: 'bg-sand/60 text-espresso',
+    ivory: 'bg-ivory text-espresso',
+    'ivory-light': 'bg-ivory-light text-espresso border border-sand',
+    gold: 'bg-gold text-espresso',
 };
 
 const TRENDS = {
-    up: { icon: 'check-circle', className: 'text-[#2F4A33]' },
-    down: { icon: 'x-circle', className: 'text-[#7A3229]' },
+    up: { icon: 'check-circle', className: 'text-mocha' },
+    down: { icon: 'x-circle', className: 'text-mocha' },
     neutral: { icon: 'sparkles', className: 'text-taupe' },
 };
 
@@ -30,11 +30,11 @@ export default function StatCard({
 
     return (
         <div
-            className={`rounded-2xl border border-taupe/25 bg-ivory-light p-6 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-editorial ${className}`.trim()}
+            className={`rounded-2xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-editorial ${className}`.trim()}
             {...props}
         >
             <div className="flex items-start justify-between gap-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mocha">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-taupe">
                     {label}
                 </p>
                 <span

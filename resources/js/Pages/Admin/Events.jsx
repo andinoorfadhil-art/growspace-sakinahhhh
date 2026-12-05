@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { router, useForm, usePage } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import Avatar from '../../Components/Atoms/Avatar';
 import Badge from '../../Components/Atoms/Badge';
 import Button from '../../Components/Atoms/Button';
@@ -10,6 +10,7 @@ import Modal from '../../Components/Molecules/Modal';
 import SearchBar from '../../Components/Molecules/SearchBar';
 import {
     eventStatusLabel,
+    formatRupiah,
     presentEvent,
     presentRegistration,
     rawDate,
@@ -63,6 +64,18 @@ const REGISTRATION_STATUS_VARIANTS = {
     cancelled: 'danger',
 };
 
+const PAYMENT_STATUS_OPTIONS = [
+    { value: 'Belum Bayar', label: 'Belum Bayar' },
+    { value: 'Menunggu Verifikasi', label: 'Menunggu Verifikasi' },
+    { value: 'Lunas', label: 'Lunas' },
+];
+
+const PAYMENT_STATUS_VARIANTS = {
+    'Belum Bayar': 'warning',
+    'Menunggu Verifikasi': 'gold',
+    Lunas: 'success',
+};
+
 const STATUS_VARIANTS = {
     upcoming: 'success',
     completed: 'sand',
@@ -78,6 +91,7 @@ const EMPTY_FORM = {
     location: '',
     speaker: '',
     quota: '30',
+    biaya_pendaftaran: '0',
     summary: '',
     description: '',
     status: 'upcoming',
@@ -97,9 +111,9 @@ function getQuotaDetails(event) {
     return { registered, percentage };
 }
 
-export default function Events({ events = [], categories = [] }) {
-    const flash = usePage().props.flash;
+export default function Events({ events = [], categories = [], eventIncome = {} }) {
     const form = useForm({ ...EMPTY_FORM });
+    const feeForm = useForm({ biaya_pendaftaran: '0' });
     const [query, setQuery] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
@@ -107,6 +121,8 @@ export default function Events({ events = [], categories = [] }) {
     const [editingId, setEditingId] = useState(null);
     const [existingCover, setExistingCover] = useState(null);
     const [selectedEventId, setSelectedEventId] = useState(null);
+    const [feeEditingEvent, setFeeEditingEvent] = useState(null);
+    const [proofPreview, setProofPreview] = useState(null);
     const errorRef = useRef(null);
     const errorMessages = Object.values(form.errors).filter(Boolean);
     const errorKey = errorMessages.join('|');
@@ -178,6 +194,7 @@ export default function Events({ events = [], categories = [] }) {
             location: rawEvent.location ?? '',
             speaker: rawEvent.speaker ?? '',
             quota: String(rawEvent.quota ?? ''),
+            biaya_pendaftaran: String(rawEvent.biaya_pendaftaran ?? rawEvent.biayaPendaftaran ?? 0),
             summary: rawEvent.summary ?? '',
             description: rawEvent.description ?? '',
             status: rawEvent.status ?? 'upcoming',
@@ -269,38 +286,60 @@ export default function Events({ events = [], categories = [] }) {
         );
     };
 
+    const handleRegistrationPaymentChange = (registration, changeEvent) => {
+        router.patch(
+            `/admin/events/${selectedEvent.id}/registrations/${registration.id}/payment`,
+            { status_pembayaran: changeEvent.target.value },
+            { preserveScroll: true },
+        );
+    };
+
+    const openFeeEditor = (event) => {
+        feeForm.setData('biaya_pendaftaran', String(event.biayaPendaftaran ?? event.biaya_pendaftaran ?? 0));
+        feeForm.clearErrors();
+        setFeeEditingEvent(event);
+    };
+
+    const submitFee = (submitEvent) => {
+        submitEvent.preventDefault();
+
+        if (!feeEditingEvent || feeForm.processing) {
+            return;
+        }
+
+        feeForm.patch(`/admin/events/${feeEditingEvent.id}/biaya`, {
+            preserveScroll: true,
+            onSuccess: () => setFeeEditingEvent(null),
+        });
+    };
+
     return (
         <AdminLayout
             title="Manajemen Kegiatan | GrowSpace"
             activePath="/admin/events"
+            fluid
         >
-            <div className="space-y-8">
-                <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div className="space-y-3">
-                        <Badge variant="gold">Kegiatan &amp; kajian</Badge>
-                        <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
-                            Manajemen Kegiatan
-                        </h1>
-                        <p className="text-sm text-mocha/85">
-                            Atur jadwal kajian, pantau kuota, dan lihat siapa saja yang
-                            mendaftar pada setiap kegiatan.
-                        </p>
-                    </div>
+            <div className="relative isolate w-full bg-[url('/images/kegiatan.jpg')] bg-cover bg-center bg-fixed bg-no-repeat">
+                <div className="pointer-events-none absolute inset-0 bg-[#231712]/70" aria-hidden="true" />
+                <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
+                    <div className="space-y-8">
+                        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                            <div className="space-y-3">
+                                <Badge variant="gold">Kegiatan &amp; kajian</Badge>
+                                <h1 className="font-serif text-3xl font-semibold text-[#FAF0D7] drop-shadow-[0_2px_6px_rgba(18,10,6,0.85)] sm:text-4xl">
+                                    Manajemen Kegiatan
+                                </h1>
+                                <p className="text-sm text-[#F3E2BE] drop-shadow-[0_1px_4px_rgba(18,10,6,0.8)]">
+                                    Atur jadwal kajian, pantau kuota, dan lihat siapa saja yang
+                                    mendaftar pada setiap kegiatan.
+                                </p>
+                            </div>
 
-                    <Button variant="gold" size="sm" onClick={openCreateEditor}>
-                        <Icon name="plus" className="h-3.5 w-3.5" />
-                        Tambah kegiatan
-                    </Button>
-                </header>
-
-                {flash?.status && (
-                    <div
-                        role="status"
-                        className="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
-                    >
-                        {flash.status}
-                    </div>
-                )}
+                            <Button variant="gold" size="sm" onClick={openCreateEditor}>
+                                <Icon name="plus" className="h-3.5 w-3.5" />
+                                Tambah kegiatan
+                            </Button>
+                        </header>
 
                 <section className="grid gap-4 sm:grid-cols-3">
                     {[
@@ -310,7 +349,7 @@ export default function Events({ events = [], categories = [] }) {
                     ].map((item) => (
                         <div
                             key={item.label}
-                            className="flex items-center justify-between gap-4 rounded-2xl border border-taupe/25 bg-ivory-light p-5 shadow-card"
+                            className="flex items-center justify-between gap-4 rounded-2xl border border-sand/60 bg-ivory-light growspace-glass-card p-5 shadow-card"
                         >
                             <div>
                                 <p className="text-xs text-taupe">{item.label}</p>
@@ -318,12 +357,42 @@ export default function Events({ events = [], categories = [] }) {
                                     {item.value}
                                 </p>
                             </div>
-                            <Icon name={item.icon} className="h-6 w-6 text-gold" />
+                            <Icon name={item.icon} className="h-6 w-6 text-taupe" />
                         </div>
                     ))}
                 </section>
 
-                <section className="space-y-5 rounded-3xl border border-taupe/25 bg-ivory-light p-6 shadow-card sm:p-8">
+                <section className="space-y-4 rounded-3xl border border-sand/60 bg-[#FAF7F2] p-6 shadow-card sm:p-8">
+                    <div className="space-y-1">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-taupe">Keuangan Kegiatan</p>
+                        <h2 className="font-serif text-2xl font-semibold text-espresso">Ringkasan Keuangan Kegiatan</h2>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-3">
+                        <div className="rounded-2xl border border-gold/40 bg-gold/10 p-5">
+                            <p className="text-xs text-taupe">Total Pemasukan Lunas</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {formatRupiah(eventIncome.total_paid ?? 0)}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">{eventIncome.paid_count ?? 0} pendaftar lunas</p>
+                        </div>
+                        <div className="rounded-2xl border border-sand/70 bg-ivory p-5">
+                            <p className="text-xs text-taupe">Menunggu Verifikasi / Belum Bayar</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {formatRupiah(eventIncome.total_pending ?? 0)}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">{eventIncome.pending_count ?? 0} pendaftar belum lunas</p>
+                        </div>
+                        <div className="rounded-2xl border border-sand/70 bg-ivory p-5">
+                            <p className="text-xs text-taupe">Total Pendaftar Berbayar / Transaksi</p>
+                            <p className="mt-1 font-serif text-2xl font-semibold text-espresso">
+                                {eventIncome.total_transactions ?? 0}
+                            </p>
+                            <p className="mt-1 text-[11px] text-taupe">Transaksi berbayar tercatat</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="space-y-5 rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card p-6 shadow-card sm:p-8">
                     <SearchBar
                         id="admin-event-search"
                         value={query}
@@ -356,20 +425,20 @@ export default function Events({ events = [], categories = [] }) {
 
                 <section className="space-y-4">
                     <div className="flex items-center justify-between gap-3">
-                        <h2 className="font-serif text-2xl font-semibold text-espresso">
+                        <h2 className="font-serif text-2xl font-semibold text-[#F7EFE5]">
                             Daftar kegiatan
                         </h2>
-                        <span className="text-xs text-taupe">
+                        <span className="text-xs text-[#E5D3B3]/90">
                             {filteredEvents.length} dari {eventList.length} kegiatan
                         </span>
                     </div>
 
                     {filteredEvents.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-taupe/40 bg-ivory-light p-10 text-center text-sm text-taupe">
+                        <div className="rounded-2xl border border-dashed border-sand/60 bg-ivory-light growspace-glass-card p-10 text-center text-sm text-taupe">
                             Tidak ada kegiatan yang cocok dengan pencarian ini.
                         </div>
                     ) : (
-                        <div className="grid gap-4 xl:grid-cols-2">
+                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {filteredEvents.map((event) => {
                                 const quota = getQuotaDetails(event);
                                 const statusLabel =
@@ -380,9 +449,9 @@ export default function Events({ events = [], categories = [] }) {
                                 return (
                                     <article
                                         key={event.id}
-                                        className="flex h-full flex-col overflow-hidden rounded-3xl border border-taupe/25 bg-ivory-light shadow-card"
+                                        className="flex h-full flex-col overflow-hidden rounded-3xl border border-sand/60 bg-ivory-light growspace-glass-card shadow-card"
                                     >
-                                        <div className="h-72 w-full overflow-hidden border-b border-taupe/20 bg-sand/30">
+                                        <div className="aspect-[16/10] w-full overflow-hidden border-b border-sand/40 bg-sand/30">
                                             {event.cover_image_url ? (
                                                 <img
                                                     src={event.cover_image_url}
@@ -397,7 +466,7 @@ export default function Events({ events = [], categories = [] }) {
                                             )}
                                         </div>
 
-                                        <div className="flex flex-1 flex-col gap-5 p-6">
+                                        <div className="flex flex-1 flex-col gap-4 p-5">
                                             <div className="flex flex-wrap items-start justify-between gap-3">
                                                 <div className="min-w-0 space-y-1">
                                                     <div className="flex flex-wrap items-center gap-2">
@@ -413,7 +482,7 @@ export default function Events({ events = [], categories = [] }) {
                                                             {statusLabel}
                                                         </Badge>
                                                     </div>
-                                                    <h3 className="font-serif text-xl font-semibold text-espresso">
+                                                    <h3 className="font-serif text-lg font-semibold leading-snug text-espresso">
                                                         {event.title}
                                                     </h3>
                                                 </div>
@@ -421,26 +490,29 @@ export default function Events({ events = [], categories = [] }) {
                                                     #{event.slug}
                                                 </span>
                                             </div>
+                                            <Badge variant={event.isPaid ? 'gold' : 'success'}>
+                                                Biaya Pendaftaran: {event.biayaLabel ?? formatRupiah(event.biayaPendaftaran ?? event.biaya_pendaftaran ?? 0)}
+                                            </Badge>
 
                                             <div className="space-y-2 text-xs text-mocha/85">
                                                 <p className="flex items-center gap-2">
                                                     <Icon
                                                         name="calendar"
-                                                        className="h-4 w-4 text-gold"
+                                                        className="h-4 w-4 text-mocha"
                                                     />
                                                     {event.date} · {event.time}
                                                 </p>
                                                 <p className="flex items-center gap-2">
                                                     <Icon
                                                         name="map-pin"
-                                                        className="h-4 w-4 text-gold"
+                                                        className="h-4 w-4 text-mocha"
                                                     />
                                                     {event.location}
                                                 </p>
                                                 <p className="flex items-center gap-2">
                                                     <Icon
                                                         name="user"
-                                                        className="h-4 w-4 text-gold"
+                                                        className="h-4 w-4 text-mocha"
                                                     />
                                                     {event.speaker}
                                                 </p>
@@ -467,10 +539,11 @@ export default function Events({ events = [], categories = [] }) {
                                                     </p>
                                                 </div>
 
-                                                <div className="flex flex-wrap gap-2 border-t border-sand/70 pt-4">
+                                                <div className="flex flex-wrap items-center gap-2 border-t border-sand/70 pt-4">
                                                     <Button
                                                         variant="outline"
                                                         size="sm"
+                                                        className="px-2.5! py-1.5! text-xs!"
                                                         onClick={() => setSelectedEventId(event.id)}
                                                     >
                                                         <Icon name="eye" className="h-3.5 w-3.5" />
@@ -479,6 +552,16 @@ export default function Events({ events = [], categories = [] }) {
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
+                                                        className="px-2.5! py-1.5! text-xs!"
+                                                        onClick={() => openFeeEditor(event)}
+                                                    >
+                                                        <Icon name="pencil" className="h-3.5 w-3.5" />
+                                                        Atur Biaya
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="px-2.5! py-1.5! text-xs!"
                                                         onClick={() => openEditEditor(event)}
                                                     >
                                                         <Icon name="pencil" className="h-3.5 w-3.5" />
@@ -487,7 +570,7 @@ export default function Events({ events = [], categories = [] }) {
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
-                                                        className="text-[#7A3229] hover:bg-[#F2E0DC]"
+                                                        className="px-2.5! py-1.5! text-xs! text-mocha hover:bg-sand"
                                                         onClick={() => handleDelete(event)}
                                                     >
                                                         <Icon
@@ -505,6 +588,8 @@ export default function Events({ events = [], categories = [] }) {
                         </div>
                     )}
                 </section>
+                    </div>
+                </div>
             </div>
 
             <Modal
@@ -512,7 +597,7 @@ export default function Events({ events = [], categories = [] }) {
                 onClose={() => setSelectedEventId(null)}
                 title="Daftar pendaftar"
                 subtitle={selectedEvent?.title}
-                size="md"
+                size="lg"
                 footer={
                     <Button
                         variant="secondary"
@@ -524,7 +609,7 @@ export default function Events({ events = [], categories = [] }) {
                 }
             >
                 {registrants.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-taupe/40 p-8 text-center text-sm text-taupe">
+                    <div className="rounded-2xl border border-dashed border-sand/60 p-8 text-center text-sm text-taupe">
                         Belum ada pendaftar untuk kegiatan ini.
                     </div>
                 ) : (
@@ -535,9 +620,10 @@ export default function Events({ events = [], categories = [] }) {
                         {registrants.map((registration) => (
                             <div
                                 key={registration.id}
-                                className="flex items-center justify-between gap-4 rounded-2xl border border-sand/70 bg-ivory px-4 py-3"
+                                className="rounded-2xl border border-sand/70 bg-ivory-light growspace-glass-card px-4 py-3"
                             >
-                                <div className="flex min-w-0 items-center gap-3">
+                                <div className="flex items-center justify-between gap-4">
+                                    <div className="flex min-w-0 items-center gap-3">
                                     <Avatar
                                         name={registration.member?.name ?? 'Anggota'}
                                         size="sm"
@@ -580,8 +666,104 @@ export default function Events({ events = [], categories = [] }) {
                                     </span>
                                 </div>
                             </div>
+
+                            <div className="mt-3 grid gap-2 rounded-2xl border border-sand/60 bg-sand/30 p-3 text-xs text-mocha sm:grid-cols-2">
+                                <p>
+                                    <span className="font-semibold text-espresso">Biaya & Metode Bayar:</span>{' '}
+                                    {formatRupiah(registration.nominalBayar ?? 0)} · {registration.metodePembayaran ?? 'Tunai saat Kegiatan'}
+                                </p>
+                                <div className="flex flex-wrap items-center justify-end gap-2">
+                                    <Badge variant={PAYMENT_STATUS_VARIANTS[registration.statusPembayaran ?? 'Belum Bayar'] ?? 'warning'}>
+                                        {registration.statusPembayaran ?? 'Belum Bayar'}
+                                    </Badge>
+                                    {registration.buktiPembayaranUrl && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => setProofPreview(registration.buktiPembayaranUrl)}
+                                        >
+                                            Lihat Bukti
+                                        </Button>
+                                    )}
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <FormField
+                                        id={`admin-registration-payment-${registration.id}`}
+                                        name={`registration_payment_${registration.id}`}
+                                        as="select"
+                                        label="Status pembayaran"
+                                        options={PAYMENT_STATUS_OPTIONS}
+                                        value={registration.statusPembayaran ?? 'Belum Bayar'}
+                                        onChange={(changeEvent) =>
+                                            handleRegistrationPaymentChange(
+                                                registration,
+                                                changeEvent,
+                                            )
+                                        }
+                                    />
+                                </div>
+                            </div>
+                            </div>
                         ))}
                     </div>
+                )}
+            </Modal>
+
+            <Modal
+                open={Boolean(feeEditingEvent)}
+                onClose={() => setFeeEditingEvent(null)}
+                title="Atur Biaya"
+                subtitle={feeEditingEvent?.title}
+                size="sm"
+                footer={
+                    <div className="flex flex-wrap justify-end gap-3">
+                        <Button variant="ghost" size="sm" onClick={() => setFeeEditingEvent(null)}>
+                            Batal
+                        </Button>
+                        <Button type="submit" form="admin-event-fee-form" variant="gold" size="sm" disabled={feeForm.processing}>
+                            {feeForm.processing ? 'Menyimpan...' : 'Simpan biaya'}
+                        </Button>
+                    </div>
+                }
+            >
+                <form id="admin-event-fee-form" onSubmit={submitFee} className="space-y-4" noValidate>
+                    <FormField
+                        id="admin-event-fee-amount"
+                        name="biaya_pendaftaran"
+                        label="Biaya Pendaftaran (Rp)"
+                        type="number"
+                        min="0"
+                        placeholder="0"
+                        required
+                        helper="Isi 0 jika kegiatan gratis"
+                        value={feeForm.data.biaya_pendaftaran}
+                        onChange={(changeEvent) => feeForm.setData('biaya_pendaftaran', changeEvent.target.value)}
+                        error={feeForm.errors.biaya_pendaftaran}
+                    />
+                    <p className="text-xs text-taupe">
+                        Saat ini: {feeEditingEvent?.biayaLabel ?? formatRupiah(feeEditingEvent?.biayaPendaftaran ?? 0)}
+                    </p>
+                </form>
+            </Modal>
+
+            <Modal
+                open={Boolean(proofPreview)}
+                onClose={() => setProofPreview(null)}
+                title="Bukti Pembayaran"
+                size="md"
+                footer={
+                    <Button variant="secondary" size="sm" onClick={() => setProofPreview(null)}>
+                        Tutup
+                    </Button>
+                }
+            >
+                {proofPreview && (
+                    <img
+                        src={proofPreview}
+                        alt="Bukti pembayaran pendaftar"
+                        className="mx-auto max-h-[60vh] w-full rounded-2xl border border-sand/60 bg-sand/30 object-contain"
+                    />
                 )}
             </Modal>
 
@@ -597,7 +779,7 @@ export default function Events({ events = [], categories = [] }) {
                             <div
                                 ref={errorRef}
                                 role="alert"
-                                className="rounded-xl border border-[#D8B2AA] bg-[#F2E0DC] px-4 py-3 text-xs text-[#7A3229]"
+                                className="rounded-xl border border-sand/60 bg-ivory-light growspace-glass-card px-4 py-3 text-xs text-mocha"
                             >
                                 <p className="font-semibold">Periksa kembali isian berikut:</p>
                                 <ul className="mt-1 list-inside list-disc space-y-0.5">
@@ -715,6 +897,19 @@ export default function Events({ events = [], categories = [] }) {
                         />
                     </div>
 
+                    <FormField
+                        id="admin-event-biaya-pendaftaran"
+                        name="biaya_pendaftaran"
+                        label="Biaya Pendaftaran (Rp)"
+                        type="number"
+                        min="0"
+                        placeholder="0"
+                        helper="Isi 0 jika kegiatan gratis"
+                        value={form.data.biaya_pendaftaran}
+                        onChange={updateField('biaya_pendaftaran')}
+                        error={form.errors.biaya_pendaftaran}
+                    />
+
                     <div className="grid gap-5 sm:grid-cols-2">
                         <FormField
                             id="admin-event-location"
@@ -783,7 +978,7 @@ export default function Events({ events = [], categories = [] }) {
                                 <img
                                     src={coverPreview}
                                     alt="Pratinjau sampul kegiatan"
-                                    className="h-32 w-full rounded-xl border border-taupe/20 bg-sand/30 object-cover"
+                                    className="h-32 w-full rounded-xl border border-sand/40 bg-sand/30 object-cover"
                                 />
                             </div>
                         )}
@@ -793,3 +988,4 @@ export default function Events({ events = [], categories = [] }) {
         </AdminLayout>
     );
 }
+
